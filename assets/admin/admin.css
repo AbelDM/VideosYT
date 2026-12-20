@@ -419,3 +419,82 @@
 	color: #15803d;
 	font-weight: 600;
 }
+
+/* === MARCA E ÍCONO + SECCIÓN DE AUTOR === */
+.vyt-brand-title {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.vyt-brand-icon {
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	flex-shrink: 0;
+	box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25);
+}
+
+.vyt-ver-pill {
+	display: inline-block;
+	vertical-align: middle;
+	margin-left: 6px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #fff1f2;
+	color: #be123c;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.vyt-author-card {
+	margin-top: 22px;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-left: 4px solid #e11d48;
+	border-radius: 12px;
+	padding: 16px 22px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.vyt-author-left {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.vyt-author-icon {
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	flex-shrink: 0;
+}
+
+.vyt-author-heading {
+	margin: 0 0 2px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.vyt-author-meta {
+	margin: 0;
+	font-size: 13.5px;
+	color: #475569;
+}
+
+.vyt-author-meta a {
+	color: #e11d48;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.vyt-author-actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}

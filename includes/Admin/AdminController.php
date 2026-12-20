@@ -82,13 +82,16 @@ final class AdminController {
 	 * @return void
 	 */
 	public function register_menus(): void {
+		$menu_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="14" rx="3.5" stroke="#a7aaad" stroke-width="1.8"/><polygon points="10,8 10,14 15.5,11" fill="#a7aaad"/><rect x="4" y="20" width="4.5" height="2" rx="1" fill="#a7aaad"/><rect x="9.75" y="20" width="4.5" height="2" rx="1" fill="#a7aaad"/><rect x="15.5" y="20" width="4.5" height="2" rx="1" fill="#a7aaad"/></svg>';
+		$icon_uri = 'data:image/svg+xml;base64,' . base64_encode( $menu_svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+
 		add_menu_page(
 			esc_html__( 'VideosYT — Galerías YouTube', 'videosyt' ),
 			'VideosYT',
 			'manage_options',
 			'videosyt',
 			array( $this, 'render_galleries_page' ),
-			'dashicons-video-alt3',
+			$icon_uri,
 			58
 		);
 
@@ -217,9 +220,12 @@ final class AdminController {
 		?>
 		<div class="wrap vyt-admin-wrap">
 			<div class="vyt-admin-header">
-				<div>
-					<h1><?php esc_html_e( 'VideosYT — Galerías de YouTube', 'videosyt' ); ?></h1>
-					<p class="vyt-subtitle"><?php esc_html_e( '100% nativo en WordPress, sin cuotas mensuales ni servicios cloud de terceros.', 'videosyt' ); ?></p>
+				<div class="vyt-brand-title">
+					<img class="vyt-brand-icon" src="<?php echo esc_url( VIDEOSYT_PLUGIN_URL . 'assets/images/plugin-icon.svg' ); ?>" alt="VideosYT" width="44" height="44" />
+					<div>
+						<h1><?php esc_html_e( 'VideosYT — Galerías de YouTube', 'videosyt' ); ?> <span class="vyt-ver-pill">v<?php echo esc_html( VIDEOSYT_VERSION ); ?></span></h1>
+						<p class="vyt-subtitle"><?php esc_html_e( '100% nativo en WordPress, sin cuotas mensuales ni servicios cloud de terceros.', 'videosyt' ); ?></p>
+					</div>
 				</div>
 				<div class="vyt-header-actions">
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=videosyt-settings' ) ); ?>" class="button">
@@ -323,6 +329,8 @@ final class AdminController {
 					</tbody>
 				</table>
 			<?php endif; ?>
+
+			<?php $this->render_author_card(); ?>
 		</div>
 		<?php
 	}
@@ -658,9 +666,12 @@ final class AdminController {
 		?>
 		<div class="wrap vyt-admin-wrap">
 			<div class="vyt-admin-header">
-				<div>
-					<h1><?php esc_html_e( 'VideosYT — Ajustes Globales y Seguridad', 'videosyt' ); ?></h1>
-					<p class="vyt-subtitle"><?php esc_html_e( 'Cifrado AES-256-CBC de YouTube Data API Key, caché local, privacidad GDPR y rate limiting.', 'videosyt' ); ?></p>
+				<div class="vyt-brand-title">
+					<img class="vyt-brand-icon" src="<?php echo esc_url( VIDEOSYT_PLUGIN_URL . 'assets/images/plugin-icon.svg' ); ?>" alt="VideosYT" width="44" height="44" />
+					<div>
+						<h1><?php esc_html_e( 'VideosYT — Ajustes Globales y Seguridad', 'videosyt' ); ?> <span class="vyt-ver-pill">v<?php echo esc_html( VIDEOSYT_VERSION ); ?></span></h1>
+						<p class="vyt-subtitle"><?php esc_html_e( 'Cifrado AES-256-CBC de YouTube Data API Key, caché local, privacidad GDPR y rate limiting.', 'videosyt' ); ?></p>
+					</div>
 				</div>
 			</div>
 
@@ -748,7 +759,40 @@ final class AdminController {
 					</button>
 				</p>
 			</form>
+
+			<?php $this->render_author_card(); ?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Renderiza la sección oficial de Autor y Soporte del plugin.
+	 *
+	 * @return void
+	 */
+	private function render_author_card(): void {
+		?>
+		<section class="vyt-author-card" aria-label="<?php esc_attr_e( 'Autor del plugin', 'videosyt' ); ?>">
+			<div class="vyt-author-left">
+				<img class="vyt-author-icon" src="<?php echo esc_url( VIDEOSYT_PLUGIN_URL . 'assets/images/plugin-icon.svg' ); ?>" alt="VideosYT" width="40" height="40" />
+				<div>
+					<h2 class="vyt-author-heading"><?php esc_html_e( 'Autor y Soporte', 'videosyt' ); ?></h2>
+					<p class="vyt-author-meta">
+						<strong>Abel Daza</strong> &middot;
+						<a href="tel:+51994447715">+51 994447715</a> &middot;
+						<span>VideosYT v<?php echo esc_html( VIDEOSYT_VERSION ); ?></span>
+					</p>
+				</div>
+			</div>
+			<div class="vyt-author-actions">
+				<a href="https://wa.me/51994447715" target="_blank" rel="noopener noreferrer" class="button button-primary">
+					<?php esc_html_e( 'Contactar por WhatsApp (+51 994447715)', 'videosyt' ); ?>
+				</a>
+				<a href="https://github.com/AbelDM/VideosYT" target="_blank" rel="noopener noreferrer" class="button">
+					<?php esc_html_e( 'Repositorio GitHub', 'videosyt' ); ?>
+				</a>
+			</div>
+		</section>
 		<?php
 	}
 
