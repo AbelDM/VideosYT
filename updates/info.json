@@ -1,20 +1,20 @@
 {
   "name": "VideosYT",
   "slug": "videosyt",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "homepage": "https://github.com/AbelDM/VideosYT",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/videosyt/videosyt-1.2.0.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/videosyt/videosyt-1.3.0.zip",
   "requires": "6.2",
   "tested": "6.7",
   "requires_php": "8.1",
-  "last_updated": "2026-12-20 00:40:00",
+  "last_updated": "2026-12-20 01:20:00",
   "icons": {
     "svg": "https://raw.githubusercontent.com/AbelDM/VideosYT/main/assets/images/plugin-icon.svg"
   },
   "sections": {
-    "description": "<p>Plugin premium 100% nativo para WordPress que permite crear galerías y sliders profesionales de YouTube sin dependencias cloud ni cuotas mensuales. Incluye fuentes ilimitadas en grupos/pestañas, reconocimiento instantáneo de URLs en vista previa en vivo, opción de mostrar todos los videos de un canal, filtro de Shorts, Facade Player, Lightbox de 12 elementos, 5 Skins, fondos transparentes, tipografía personalizable, VideoObject Schema JSON-LD y cifrado AES-256-CBC de API Key.</p>",
-    "installation": "<ol><li>Sube <code>videosyt-1.2.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>VideosYT</strong>.</li><li>Configura tu YouTube Data API Key en <strong>VideosYT &gt; Ajustes y API Key</strong>.</li><li>Crea tu galería o slider e insértalo con <code>[videosyt id=\"1\"]</code> o el bloque Gutenberg <strong>VideosYT</strong>.</li></ol>",
-    "changelog": "<h4>1.2.0</h4><ul><li><strong>Reconocimiento instantáneo en Vista Previa:</strong> Al pegar cualquier URL de canal (@handle), playlist o video en el constructor, se reconoce al instante y muestra los videos reales en la vista previa en vivo.</li><li><strong>Suscripción instantánea:</strong> Todos los botones <em>Suscribirse</em> (cabecera y popup) abren el diálogo oficial de confirmación inmediata (<code>sub_confirmation=1</code>) en ventana emergente centrada.</li><li><strong>Mostrar todos los videos del canal:</strong> Nueva opción dedicada para cargar todos los videos de un canal (paginación automática hasta 500 videos).</li><li><strong>Botón cerrar del Popup mejorado:</strong> Reducido y reubicado fuera del margen superior derecho del video para no tapar nunca los controles de YouTube.</li><li><strong>Fondo transparente:</strong> Opción de fondo transparente en la personalización granular de colores (galería y cabecera).</li><li><strong>Color del texto de cabecera corregido:</strong> El color de texto de la cabecera ahora se aplica correctamente en todos los diseños (Classic, Accent y Minimal).</li></ul><h4>1.1.0</h4><ul><li>Tipografía avanzada, modo Slider completo, constructor moderno y vista previa en vivo.</li></ul>"
+    "description": "<p>Plugin premium 100% nativo para WordPress que permite crear galerías y sliders profesionales de YouTube sin dependencias cloud ni cuotas mensuales. Incluye fuentes ilimitadas en grupos/pestañas, reconocimiento instantáneo de URLs en vista previa en vivo, opción de mostrar todos los videos de un canal, botón oficial de suscripción rápida de YouTube, paginación con flechas para más de 10 páginas, filtro de Shorts, Facade Player, Lightbox de 12 elementos, 5 Skins, fondos transparentes, tipografía personalizable, VideoObject Schema JSON-LD y cifrado AES-256-CBC de API Key.</p>",
+    "installation": "<ol><li>Sube <code>videosyt-1.3.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>VideosYT</strong>.</li><li>Configura tu YouTube Data API Key en <strong>VideosYT &gt; Ajustes y API Key</strong>.</li><li>Crea tu galería o slider e insértalo con <code>[videosyt id=\"1\"]</code> o el bloque Gutenberg <strong>VideosYT</strong>.</li></ol>",
+    "changelog": "<h4>1.3.0</h4><ul><li><strong>Paginación numérica con flechas (&gt; 10 páginas):</strong> Cuando existen más de 10 páginas se muestran bloques de 10 con flechas <code>‹</code> y <code>›</code> y saltos rápidos al inicio/final.</li><li><strong>Color del título del canal (Cabecera) corregido:</strong> Mayor especificidad CSS y estilo inline directo para impedir que el tema de WordPress sobrescriba el color elegido.</li><li><strong>Botón oficial de suscripción rápida de YouTube:</strong> Integración del widget oficial <code>g-ytsubscribe</code> (<code>yt-uix-button-subscribe-branded</code> / <code>yt-uix-button-subscribed-branded</code>) con carga asíncrona en cabecera y popup, más respaldo instantáneo.</li></ul><h4>1.2.0</h4><ul><li>Reconocimiento instantáneo de URLs en vista previa, opción mostrar todos los videos del canal, botón cerrar fuera del video y fondo transparente.</li></ul>"
   }
 }

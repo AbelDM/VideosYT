@@ -452,12 +452,14 @@
 		const key = inp.dataset.colorKey;
 		const val = state.settings.styling[key];
 		if (val && val !== 'transparent') inp.value = val;
-		inp.addEventListener('input', () => {
+		const onColorChange = () => {
 			state.settings.styling[key] = inp.value;
 			const trChk = document.querySelector(`[data-transparent-for="${key}"]`);
 			if (trChk) trChk.checked = false;
 			renderPreview();
-		});
+		};
+		inp.addEventListener('input', onColorChange);
+		inp.addEventListener('change', onColorChange);
 	});
 
 	document.querySelectorAll('[data-transparent-for]').forEach((chk) => {
@@ -517,7 +519,12 @@
 		}
 		if (colorInp) {
 			if (typo.color) colorInp.value = typo.color;
-			colorInp.addEventListener('input', () => { typo.color = colorInp.value; renderPreview(); });
+			const onColorPick = () => {
+				typo.color = colorInp.value;
+				renderPreview();
+			};
+			colorInp.addEventListener('input', onColorPick);
+			colorInp.addEventListener('change', onColorPick);
 		}
 		if (clearBtn) {
 			clearBtn.addEventListener('click', () => { typo.color = ''; renderPreview(); });
@@ -878,9 +885,9 @@
 				btn.style.borderColor = accent;
 				nav.appendChild(btn);
 			} else if (ly.navigation === 'pagination') {
-				['1', '2', '3'].forEach((n, idx) => {
+				['‹', '1', '2', '3', '…', '10', '›'].forEach((n, idx) => {
 					const btn = el('span', 'vyt-pv-nav-btn', n);
-					if (idx === 0) {
+					if (idx === 1) {
 						btn.style.background = accent;
 						btn.style.color = '#ffffff';
 						btn.style.borderColor = accent;

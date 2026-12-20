@@ -139,7 +139,7 @@ final class GalleryRenderer {
 			<?php
 			if ( 'hidden' !== (string) $header['layout'] ) {
 				$fallback_channel_id = (string) ( $all_videos[0]['channel_id'] ?? '' );
-				$this->render_header( $header, $channel_meta, $fallback_channel_id );
+				$this->render_header( $header, $channel_meta, $fallback_channel_id, $styling, $typography );
 			}
 			?>
 
@@ -226,19 +226,28 @@ final class GalleryRenderer {
 	 * @param array<string, mixed> $header              Ajustes de cabecera.
 	 * @param array<string, mixed> $channel_meta        Metadatos detectados del canal.
 	 * @param string               $fallback_channel_id ID de canal de respaldo desde el primer video.
+	 * @param array<string, mixed> $styling             Ajustes de color.
+	 * @param array<string, mixed> $typography          Ajustes de tipografía.
 	 * @return void
 	 */
-	private function render_header( array $header, array $channel_meta, string $fallback_channel_id = '' ): void {
+	private function render_header(
+		array $header,
+		array $channel_meta,
+		string $fallback_channel_id = '',
+		array $styling = array(),
+		array $typography = array()
+	): void {
 		$layout_type = (string) ( $header['layout'] ?? 'classic' );
 		$name        = '' !== (string) $header['channel_name'] ? (string) $header['channel_name'] : (string) ( $channel_meta['title'] ?? '' );
 		$desc        = '' !== (string) $header['description'] ? (string) $header['description'] : (string) ( $channel_meta['description'] ?? '' );
 		$logo        = '' !== (string) $header['logo_url'] ? (string) $header['logo_url'] : (string) ( $channel_meta['avatar'] ?? '' );
 		$banner      = '' !== (string) $header['banner_url'] ? (string) $header['banner_url'] : (string) ( $channel_meta['banner'] ?? '' );
+		$channel_id  = (string) ( $channel_meta['channel_id'] ?? $fallback_channel_id );
 		$channel_url = '' !== (string) $header['channel_url']
 			? (string) $header['channel_url']
 			: ( ! empty( $channel_meta['url'] )
 				? (string) $channel_meta['url']
-				: ( '' !== $fallback_channel_id ? 'https://www.youtube.com/channel/' . rawurlencode( $fallback_channel_id ) : '' ) );
+				: ( '' !== $channel_id ? 'https://www.youtube.com/channel/' . rawurlencode( $channel_id ) : '' ) );
 		$sub_url     = '' !== $channel_url ? add_query_arg( 'sub_confirmation', '1', $channel_url ) : '';
 		$subs_count  = ! empty( $channel_meta['subscribers'] ) ? number_format_i18n( (int) $channel_meta['subscribers'] ) . ' ' . esc_html__( 'suscriptores', 'videosyt' ) : '';
 		$subs_text   = '' !== (string) $header['subscribers_text'] ? (string) $header['subscribers_text'] : $subs_count;
@@ -246,6 +255,10 @@ final class GalleryRenderer {
 		if ( '' === $name && '' === $logo && '' === $banner ) {
 			return;
 		}
+
+		$ch_typo     = isset( $typography['channel_title'] ) && is_array( $typography['channel_title'] ) ? $typography['channel_title'] : array();
+		$title_color = ! empty( $ch_typo['color'] ) ? (string) $ch_typo['color'] : ( ! empty( $styling['header_text'] ) ? (string) $styling['header_text'] : '' );
+		$title_style = '' !== $title_color ? 'color:' . $title_color . ';' : '';
 		?>
 		<header class="vyt-header vyt-header--<?php echo esc_attr( sanitize_html_class( $layout_type ) ); ?>">
 			<?php if ( 'classic' === $layout_type && '' !== $banner ) : ?>
@@ -261,7 +274,7 @@ final class GalleryRenderer {
 
 				<div class="vyt-header-info">
 					<?php if ( '' !== $name ) : ?>
-						<h3 class="vyt-header-title"><?php echo esc_html( $name ); ?></h3>
+						<h3 class="vyt-header-title"<?php echo '' !== $title_style ? ' style="' . esc_attr( $title_style ) . '"' : ''; ?>><?php echo esc_html( $name ); ?></h3>
 					<?php endif; ?>
 
 					<?php if ( '' !== $subs_text ) : ?>
@@ -273,11 +286,18 @@ final class GalleryRenderer {
 					<?php endif; ?>
 				</div>
 
-				<?php if ( ! empty( $header['show_subscribe'] ) && '' !== $sub_url ) : ?>
-					<a class="vyt-subscribe-btn" href="<?php echo esc_url( $sub_url ); ?>" target="_blank" rel="noopener noreferrer">
-						<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
-						<span><?php esc_html_e( 'Suscribirse', 'videosyt' ); ?></span>
-					</a>
+				<?php if ( ! empty( $header['show_subscribe'] ) && ( '' !== $channel_id || '' !== $sub_url ) ) : ?>
+					<div class="vyt-sub-widget" data-channel-id="<?php echo esc_attr( $channel_id ); ?>" data-sub-url="<?php echo esc_url( $sub_url ); ?>">
+						<?php if ( '' !== $channel_id ) : ?>
+							<div class="g-ytsubscribe" data-channelid="<?php echo esc_attr( $channel_id ); ?>" data-layout="default" data-count="default"></div>
+						<?php endif; ?>
+						<?php if ( '' !== $sub_url ) : ?>
+							<a class="vyt-subscribe-btn yt-uix-button-subscribe-branded" href="<?php echo esc_url( $sub_url ); ?>" target="_blank" rel="noopener noreferrer">
+								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+								<span><?php esc_html_e( 'Suscribirse', 'videosyt' ); ?></span>
+							</a>
+						<?php endif; ?>
+					</div>
 				<?php endif; ?>
 			</div>
 		</header>

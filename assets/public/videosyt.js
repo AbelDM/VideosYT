@@ -58,6 +58,74 @@
 		return svg;
 	};
 
+	let ytPlatformPromise = null;
+	const loadYouTubePlatform = () => {
+		if (window.gapi && window.gapi.ytsubscribe) {
+			return Promise.resolve(window.gapi);
+		}
+		if (ytPlatformPromise) return ytPlatformPromise;
+
+		ytPlatformPromise = new Promise((resolve) => {
+			const existing = document.querySelector('script[src*="apis.google.com/js/platform.js"]');
+			if (existing) {
+				const check = setInterval(() => {
+					if (window.gapi && window.gapi.ytsubscribe) {
+						clearInterval(check);
+						resolve(window.gapi);
+					}
+				}, 150);
+				setTimeout(() => { clearInterval(check); resolve(null); }, 6000);
+				return;
+			}
+			const s = document.createElement('script');
+			s.src = 'https://apis.google.com/js/platform.js';
+			s.async = true;
+			s.defer = true;
+			s.onload = () => {
+				const check = setInterval(() => {
+					if (window.gapi && window.gapi.ytsubscribe) {
+						clearInterval(check);
+						resolve(window.gapi);
+					}
+				}, 120);
+				setTimeout(() => { clearInterval(check); resolve(null); }, 5000);
+			};
+			s.onerror = () => resolve(null);
+			document.head.appendChild(s);
+		});
+		return ytPlatformPromise;
+	};
+
+	const hydrateSubscribeWidgets = (scopeNode) => {
+		const widgets = Array.from(scopeNode.querySelectorAll('.vyt-sub-widget[data-channel-id]'))
+			.filter((w) => w.dataset.channelId && !w.dataset.vytSubHydrated);
+		if (widgets.length === 0) return;
+
+		loadYouTubePlatform().then((gapi) => {
+			if (!gapi || !gapi.ytsubscribe) return;
+			widgets.forEach((widget) => {
+				widget.dataset.vytSubHydrated = '1';
+				try {
+					gapi.ytsubscribe.go(widget);
+					// Oculta el botón de respaldo en cuanto el iframe oficial de suscripción rápida de YouTube se monta.
+					const observer = new MutationObserver(() => {
+						if (widget.querySelector('iframe')) {
+							widget.classList.add('is-yt-ready');
+							observer.disconnect();
+						}
+					});
+					observer.observe(widget, { childList: true, subtree: true });
+					if (widget.querySelector('iframe')) {
+						widget.classList.add('is-yt-ready');
+						observer.disconnect();
+					}
+				} catch {
+					// Mantiene el botón de respaldo activo.
+				}
+			});
+		});
+	};
+
 	const openInstantSubscribe = (e, url) => {
 		if (!url) return;
 		const cleanUrl = url.includes('sub_confirmation=1')
@@ -150,10 +218,11 @@
 				});
 			}
 
-			// Botón de suscripción instantánea en la cabecera.
+			// Botón oficial de suscripción rápida de YouTube (yt-uix-button-subscribe-branded) + respaldo instantáneo.
 			this.root.querySelectorAll('.vyt-subscribe-btn').forEach((subLink) => {
 				subLink.addEventListener('click', (e) => openInstantSubscribe(e, subLink.href));
 			});
+			hydrateSubscribeWidgets(this.root);
 
 			// Delegación de clics y teclado en tarjetas (Facade Player).
 			this.grid.addEventListener('click', (e) => {
@@ -360,15 +429,56 @@
 				this.navBar.appendChild(btn);
 			} else if (navMode === 'pagination' && videos.length > this.perPage()) {
 				const totalPages = Math.ceil(videos.length / this.perPage());
-				for (let p = 1; p <= totalPages; p += 1) {
+				const maxVisible = 10;
+
+				const goToPage = (targetPage) => {
+					this.page = Math.max(1, Math.min(totalPages, targetPage));
+					this.renderGrid();
+					this.root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				};
+
+				const createPageBtn = (p) => {
 					const btn = el('button', 'vyt-page-btn' + (p === this.page ? ' is-active' : ''), String(p));
 					btn.type = 'button';
-					btn.addEventListener('click', () => {
-						this.page = p;
-						this.renderGrid();
-						this.root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-					});
-					this.navBar.appendChild(btn);
+					btn.addEventListener('click', () => goToPage(p));
+					return btn;
+				};
+
+				if (totalPages > maxVisible) {
+					const prevBtn = el('button', 'vyt-page-btn vyt-page-arrow', '‹');
+					prevBtn.type = 'button';
+					prevBtn.disabled = this.page <= 1;
+					prevBtn.setAttribute('aria-label', t('prev', 'Anterior'));
+					prevBtn.addEventListener('click', () => goToPage(this.page - 1));
+					this.navBar.appendChild(prevBtn);
+
+					const windowStart = Math.floor((this.page - 1) / maxVisible) * maxVisible + 1;
+					const windowEnd = Math.min(totalPages, windowStart + maxVisible - 1);
+
+					if (windowStart > 1) {
+						this.navBar.appendChild(createPageBtn(1));
+						this.navBar.appendChild(el('span', 'vyt-page-ellipsis', '…'));
+					}
+
+					for (let p = windowStart; p <= windowEnd; p += 1) {
+						this.navBar.appendChild(createPageBtn(p));
+					}
+
+					if (windowEnd < totalPages) {
+						this.navBar.appendChild(el('span', 'vyt-page-ellipsis', '…'));
+						this.navBar.appendChild(createPageBtn(totalPages));
+					}
+
+					const nextBtn = el('button', 'vyt-page-btn vyt-page-arrow', '›');
+					nextBtn.type = 'button';
+					nextBtn.disabled = this.page >= totalPages;
+					nextBtn.setAttribute('aria-label', t('next', 'Siguiente'));
+					nextBtn.addEventListener('click', () => goToPage(this.page + 1));
+					this.navBar.appendChild(nextBtn);
+				} else {
+					for (let p = 1; p <= totalPages; p += 1) {
+						this.navBar.appendChild(createPageBtn(p));
+					}
 				}
 			}
 		}
@@ -493,15 +603,29 @@
 
 				const actions = el('div', 'vyt-modal-actions');
 				if (els.subscribe && (video.channel_id || channelMeta.url)) {
-					const subA = el('a', 'vyt-subscribe-btn', t('subscribe', 'Suscribirse'));
-					const baseChUrl = video.channel_id
-						? `https://www.youtube.com/channel/${encodeURIComponent(video.channel_id)}`
+					const channelId = video.channel_id || channelMeta.channel_id || '';
+					const baseChUrl = channelId
+						? `https://www.youtube.com/channel/${encodeURIComponent(channelId)}`
 						: channelMeta.url;
-					subA.href = `${baseChUrl}${baseChUrl.includes('?') ? '&' : '?'}sub_confirmation=1`;
+					const subHref = `${baseChUrl}${baseChUrl.includes('?') ? '&' : '?'}sub_confirmation=1`;
+
+					const subWidget = el('div', 'vyt-sub-widget');
+					if (channelId) {
+						subWidget.dataset.channelId = channelId;
+						const ytDiv = el('div', 'g-ytsubscribe');
+						ytDiv.dataset.channelid = channelId;
+						ytDiv.dataset.layout = 'default';
+						ytDiv.dataset.count = 'default';
+						subWidget.appendChild(ytDiv);
+					}
+
+					const subA = el('a', 'vyt-subscribe-btn yt-uix-button-subscribe-branded', t('subscribe', 'Suscribirse'));
+					subA.href = subHref;
 					subA.target = '_blank';
 					subA.rel = 'noopener noreferrer';
 					subA.addEventListener('click', (e) => openInstantSubscribe(e, subA.href));
-					actions.appendChild(subA);
+					subWidget.appendChild(subA);
+					actions.appendChild(subWidget);
 				}
 				if (els.youtube_link) {
 					const ytA = el('a', 'vyt-yt-link', t('watchOnYoutube', 'Ver en YouTube'));
@@ -568,6 +692,7 @@
 			shell.append(closeBtn, modal);
 			backdrop.appendChild(shell);
 			document.body.appendChild(backdrop);
+			hydrateSubscribeWidgets(modal);
 		}
 
 		async loadComments(videoId, container) {

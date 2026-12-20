@@ -3,7 +3,7 @@
  * Plugin Name:       VideosYT
  * Plugin URI:        https://github.com/AbelDM/VideosYT
  * Description:       Galerías avanzadas de YouTube 100% nativas para WordPress con grupos de fuentes, filtro de Shorts, reproductor ligero (Facade Player), Lightbox personalizable, VideoObject Schema y cifrado AES-256 de API Key.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 6.2
  * Requires PHP:      8.1
  * Author:            Abel Daza
@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VIDEOSYT_VERSION', '1.2.0' );
+define( 'VIDEOSYT_VERSION', '1.3.0' );
 define( 'VIDEOSYT_DB_VERSION', '1.0.0' );
 define( 'VIDEOSYT_PLUGIN_FILE', __FILE__ );
 define( 'VIDEOSYT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
