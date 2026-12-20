@@ -1,0 +1,20 @@
+{
+  "name": "VideosYT",
+  "slug": "videosyt",
+  "version": "1.0.0",
+  "author": "<a href=\"https://github.com/AbelDM\">Abel Daza (AbelDM)</a>",
+  "homepage": "https://github.com/AbelDM/VideosYT",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/videosyt/videosyt-1.0.0.zip",
+  "requires": "6.2",
+  "tested": "6.7",
+  "requires_php": "8.1",
+  "last_updated": "2026-12-19 23:00:00",
+  "icons": {
+    "svg": "https://raw.githubusercontent.com/AbelDM/VideosYT/main/assets/images/plugin-icon.svg"
+  },
+  "sections": {
+    "description": "<p>Plugin premium 100% nativo para WordPress que permite crear galerías profesionales de YouTube sin dependencias cloud ni cuotas mensuales. Incluye fuentes ilimitadas en grupos/pestañas, filtro automático de Shorts, Facade Player ultra rápido (0 iframes iniciales), Lightbox de 12 elementos, 5 Skins, VideoObject Schema JSON-LD y cifrado AES-256-CBC de API Key.</p>",
+    "installation": "<ol><li>Sube <code>videosyt-1.0.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>VideosYT</strong>.</li><li>Configura tu YouTube Data API Key en <strong>VideosYT &gt; Ajustes y API Key</strong>.</li><li>Crea tu galería e insértala con <code>[videosyt id=\"1\"]</code> o el bloque Gutenberg <strong>VideosYT</strong>.</li></ol>",
+    "changelog": "<h4>1.0.0</h4><ul><li>Lanzamiento inicial de VideosYT con arquitectura OOP PHP 8.1+ PSR-4, tablas personalizadas MySQL, caché local con respaldo stale, Facade Player, Lightbox de 12 elementos, 5 Skins, bloque Gutenberg nativo, VideoObject Schema JSON-LD, cifrado AES-256-CBC y actualizaciones automáticas desde GitHub.</li></ul>"
+  }
+}

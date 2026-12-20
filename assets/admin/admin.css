@@ -1,0 +1,421 @@
+/**
+ * VideosYT — Estilos del Panel de Administración y Constructor Visual.
+ */
+
+.vyt-admin-wrap {
+	max-width: 1400px;
+}
+
+.vyt-admin-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 18px 24px;
+	margin: 14px 0 20px;
+}
+
+.vyt-admin-header h1 {
+	margin: 0;
+	padding: 0;
+	font-size: 1.45rem;
+	font-weight: 700;
+}
+
+.vyt-subtitle {
+	margin: 4px 0 0;
+	color: #64748b;
+}
+
+.vyt-back-link {
+	display: inline-block;
+	margin-bottom: 4px;
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.vyt-header-actions {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+}
+
+.vyt-toast {
+	display: none;
+	padding: 12px 16px;
+	border-radius: 8px;
+	margin-bottom: 16px;
+	font-weight: 600;
+}
+
+.vyt-toast.is-visible {
+	display: block;
+}
+
+.vyt-toast.is-success {
+	background: #dcfce7;
+	color: #166534;
+	border: 1px solid #86efac;
+}
+
+.vyt-toast.is-error {
+	background: #fee2e2;
+	color: #991b1b;
+	border: 1px solid #fca5a5;
+}
+
+.vyt-empty-state {
+	background: #ffffff;
+	border: 1px dashed #cbd5e1;
+	border-radius: 14px;
+	padding: 48px 24px;
+	text-align: center;
+}
+
+.vyt-empty-state .dashicons {
+	font-size: 48px;
+	width: 48px;
+	height: 48px;
+	color: #e11d48;
+	margin-bottom: 10px;
+}
+
+.vyt-galleries-table .vyt-meta-small {
+	font-size: 12px;
+	color: #64748b;
+	margin-top: 2px;
+}
+
+.vyt-shortcode-code {
+	display: inline-block;
+	padding: 4px 8px;
+	background: #f1f5f9;
+	border-radius: 6px;
+	margin-right: 6px;
+}
+
+.vyt-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	background: #fee2e2;
+	color: #b91c1c;
+	margin-right: 4px;
+}
+
+.vyt-badge-muted {
+	background: #f1f5f9;
+	color: #334155;
+}
+
+.vyt-row-actions {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+/* === CONSTRUCTOR VISUAL DIVIDIDO === */
+.vyt-builder-grid {
+	display: grid;
+	grid-template-columns: minmax(420px, 540px) 1fr;
+	gap: 20px;
+	align-items: start;
+}
+
+@media (max-width: 1120px) {
+	.vyt-builder-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.vyt-builder-controls,
+.vyt-builder-preview-pane,
+.vyt-settings-card {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 20px;
+}
+
+.vyt-name-bar {
+	margin-bottom: 14px;
+}
+
+.vyt-name-bar input {
+	width: 100%;
+	font-size: 15px;
+	padding: 8px 12px;
+}
+
+.vyt-builder-tabs {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	border-bottom: 1px solid #e2e8f0;
+	padding-bottom: 12px;
+	margin-bottom: 16px;
+}
+
+.vyt-tab-btn {
+	appearance: none;
+	border: 1px solid #e2e8f0;
+	background: #f8fafc;
+	color: #334155;
+	padding: 7px 12px;
+	border-radius: 8px;
+	font-weight: 600;
+	font-size: 12.5px;
+	cursor: pointer;
+}
+
+.vyt-tab-btn.is-active {
+	background: #e11d48;
+	color: #ffffff;
+	border-color: #e11d48;
+}
+
+.vyt-tab-panel {
+	display: none;
+}
+
+.vyt-tab-panel.is-active {
+	display: block;
+}
+
+.vyt-field {
+	margin-bottom: 12px;
+}
+
+.vyt-field label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 5px;
+	font-size: 13px;
+}
+
+.vyt-field input[type="text"],
+.vyt-field input[type="url"],
+.vyt-field input[type="number"],
+.vyt-field input[type="password"],
+.vyt-field select,
+.vyt-field textarea {
+	width: 100%;
+	max-width: 100%;
+}
+
+.vyt-grid-2 {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.vyt-grid-3 {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.vyt-checks-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 12px 0;
+}
+
+.vyt-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.vyt-media-input,
+.vyt-inline-input,
+.vyt-cache-box {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+/* Grupos y fuentes */
+.vyt-group-card {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	padding: 12px;
+	margin-bottom: 12px;
+}
+
+.vyt-group-head {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.vyt-source-row {
+	display: grid;
+	grid-template-columns: 110px 1fr auto;
+	gap: 6px;
+	margin-bottom: 6px;
+}
+
+/* Selector de Skins */
+.vyt-skin-picker {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.vyt-skin-chip {
+	appearance: none;
+	border: 2px solid #e2e8f0;
+	background: #ffffff;
+	padding: 6px 12px;
+	border-radius: 999px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.vyt-skin-chip.is-active {
+	border-color: #e11d48;
+	background: #fff1f2;
+}
+
+.vyt-skin-dot {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.vyt-skin-dot--light { background: #ffffff; }
+.vyt-skin-dot--dark { background: #0f172a; }
+.vyt-skin-dot--red { background: #dc2626; }
+.vyt-skin-dot--deep_blue { background: #132a4a; }
+.vyt-skin-dot--minimal { background: #e4e4e7; }
+
+.vyt-color-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+.vyt-color-field {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	padding: 6px 10px;
+	border-radius: 8px;
+	font-size: 12.5px;
+}
+
+/* Vista previa en vivo */
+.vyt-builder-preview-pane {
+	position: sticky;
+	top: 40px;
+}
+
+.vyt-preview-toolbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 14px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.vyt-shortcode-pill {
+	font-family: monospace;
+	background: #f1f5f9;
+	padding: 4px 10px;
+	border-radius: 6px;
+	font-size: 12px;
+}
+
+.vyt-live-preview-stage {
+	border-radius: 12px;
+	padding: 16px;
+	border: 1px solid #e2e8f0;
+	transition: all 0.2s ease;
+}
+
+.vyt-pv-header {
+	padding: 14px;
+	border-radius: 10px;
+	margin-bottom: 14px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.vyt-pv-tabs {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 14px;
+	flex-wrap: wrap;
+}
+
+.vyt-pv-tab {
+	padding: 5px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.vyt-pv-grid {
+	display: grid;
+	gap: 12px;
+}
+
+.vyt-pv-card {
+	border-radius: 10px;
+	overflow: hidden;
+	border: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.vyt-pv-thumb {
+	aspect-ratio: 16 / 9;
+	background: linear-gradient(135deg, #1e293b, #475569);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #ffffff;
+	font-size: 22px;
+	position: relative;
+}
+
+.vyt-pv-dur {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	background: rgba(0, 0, 0, 0.8);
+	color: #ffffff;
+	font-size: 10px;
+	padding: 2px 5px;
+	border-radius: 4px;
+}
+
+.vyt-pv-card-body {
+	padding: 10px;
+	font-size: 12.5px;
+	font-weight: 600;
+}
+
+.vyt-key-status.is-ok {
+	color: #15803d;
+	font-weight: 600;
+}

@@ -1,0 +1,14 @@
+{
+    "name": "abeldm/videosyt",
+    "description": "Plugin premium 100% nativo de galerías de YouTube para WordPress.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "VideosYT\\": "includes/"
+        }
+    }
+}

@@ -1,0 +1,28 @@
+name: Build and Release VideosYT
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package videosyt.zip
+        run: |
+          mkdir -p /tmp/videosyt
+          rsync -av --exclude='.git' --exclude='.github' --exclude='updates' ./ /tmp/videosyt/
+          cd /tmp && zip -r "${{ github.workspace }}/videosyt.zip" videosyt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: videosyt.zip
+          generate_release_notes: true
