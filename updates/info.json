@@ -1,20 +1,20 @@
 {
   "name": "VideosYT",
   "slug": "videosyt",
-  "version": "1.0.1",
-  "author": "<a href=\"https://github.com/AbelDM\">Abel Daza (+51 994447715)</a>",
+  "version": "1.1.0",
+  "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "homepage": "https://github.com/AbelDM/VideosYT",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/videosyt/videosyt-1.0.1.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/videosyt/videosyt-1.1.0.zip",
   "requires": "6.2",
   "tested": "6.7",
   "requires_php": "8.1",
-  "last_updated": "2026-12-19 23:05:00",
+  "last_updated": "2026-12-20 00:08:00",
   "icons": {
     "svg": "https://raw.githubusercontent.com/AbelDM/VideosYT/main/assets/images/plugin-icon.svg"
   },
   "sections": {
-    "description": "<p>Plugin premium 100% nativo para WordPress que permite crear galerías profesionales de YouTube sin dependencias cloud ni cuotas mensuales. Incluye fuentes ilimitadas en grupos/pestañas, filtro automático de Shorts, Facade Player ultra rápido (0 iframes iniciales), Lightbox de 12 elementos, 5 Skins, VideoObject Schema JSON-LD y cifrado AES-256-CBC de API Key.</p><p><strong>Autor:</strong> Abel Daza (+51 994447715)</p>",
-    "installation": "<ol><li>Sube <code>videosyt-1.0.1.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>VideosYT</strong>.</li><li>Configura tu YouTube Data API Key en <strong>VideosYT &gt; Ajustes y API Key</strong>.</li><li>Crea tu galería e insértala con <code>[videosyt id=\"1\"]</code> o el bloque Gutenberg <strong>VideosYT</strong>.</li></ol>",
-    "changelog": "<h4>1.0.1</h4><ul><li><strong>Empaquetado ZIP POSIX:</strong> Corregidas las rutas internas del ZIP con separadores <code>/</code> compatibles con servidores Linux/WordPress.</li><li><strong>Ícono personalizado SVG:</strong> Añadido ícono vectorial en el menú lateral de WordPress, cabecera del panel y listado de Plugins/Actualizaciones.</li><li><strong>Sección de Autor y Soporte:</strong> Añadida tarjeta oficial de autor (Abel Daza +51 994447715) con acceso directo a WhatsApp y GitHub.</li></ul><h4>1.0.0</h4><ul><li>Lanzamiento inicial de VideosYT con arquitectura OOP PHP 8.1+ PSR-4, tablas personalizadas MySQL, caché local con respaldo stale, Facade Player, Lightbox de 12 elementos, 5 Skins, bloque Gutenberg nativo, VideoObject Schema JSON-LD, cifrado AES-256-CBC y actualizaciones automáticas desde GitHub.</li></ul>"
+    "description": "<p>Plugin premium 100% nativo para WordPress que permite crear galerías y sliders profesionales de YouTube sin dependencias cloud ni cuotas mensuales. Incluye fuentes ilimitadas en grupos/pestañas, filtro automático de Shorts, Facade Player ultra rápido (0 iframes iniciales), Lightbox de 12 elementos, 5 Skins, tipografía personalizable, VideoObject Schema JSON-LD y cifrado AES-256-CBC de API Key.</p>",
+    "installation": "<ol><li>Sube <code>videosyt-1.1.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>VideosYT</strong>.</li><li>Configura tu YouTube Data API Key en <strong>VideosYT &gt; Ajustes y API Key</strong>.</li><li>Crea tu galería o slider e insértalo con <code>[videosyt id=\"1\"]</code> o el bloque Gutenberg <strong>VideosYT</strong>.</li></ol>",
+    "changelog": "<h4>1.1.0</h4><ul><li><strong>Tipografía avanzada:</strong> Configuración independiente de fuente, color, tamaño y grosor para Título del Canal, Título de Videos en la lista y Título del Video en el Popup.</li><li><strong>Modo Slider / Carrusel completo:</strong> Selector visual Grid vs Slider con flechas laterales, puntos indicadores, reproducción automática (Autoplay), velocidad configurable y bucle infinito.</li><li><strong>Constructor moderno y Vista Previa 100% en vivo:</strong> Rediseño completo del constructor, vista previa reactiva instantánea con selector Escritorio/Tablet/Móvil y botón de Vista Previa del Popup.</li><li><strong>Autor y Soporte:</strong> Campo <em>Por</em> limpio (Abel Daza), WhatsApp exclusivo en la sección Autor y eliminado el enlace de GitHub en Ajustes.</li></ul><h4>1.0.1</h4><ul><li>Empaquetado ZIP POSIX, ícono SVG personalizado y sección de Autor.</li></ul>"
   }
 }

@@ -144,6 +144,7 @@ final class AdminController {
 
 		$edit_id = isset( $_GET['edit'] ) ? absint( $_GET['edit'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$gallery = $edit_id > 0 ? $this->repository->find_by_id( $edit_id ) : null;
+		$preview_feed = $edit_id > 0 ? $this->cache->get( 'gallery_feed_' . $edit_id, true ) : null;
 
 		if ( null === $gallery ) {
 			$gallery = array(
@@ -171,11 +172,12 @@ final class AdminController {
 			'videosyt-admin',
 			'VideosYTAdmin',
 			array(
-				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
-				'nonce'     => wp_create_nonce( 'videosyt_admin_nonce' ),
-				'listUrl'   => admin_url( 'admin.php?page=videosyt' ),
-				'gallery'   => $gallery,
-				'hasApiKey' => $this->crypto->has_api_key(),
+				'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+				'nonce'       => wp_create_nonce( 'videosyt_admin_nonce' ),
+				'listUrl'     => admin_url( 'admin.php?page=videosyt' ),
+				'gallery'     => $gallery,
+				'previewFeed' => is_array( $preview_feed ) ? $preview_feed : null,
+				'hasApiKey'   => $this->crypto->has_api_key(),
 				'i18n'      => array(
 					'saved'          => esc_html__( 'Galería guardada correctamente.', 'videosyt' ),
 					'synced'         => esc_html__( 'Sincronización completada.', 'videosyt' ),
@@ -345,27 +347,31 @@ final class AdminController {
 		$is_edit = $edit_id > 0;
 		?>
 		<div class="wrap vyt-admin-wrap vyt-builder-wrap">
-			<div class="vyt-admin-header">
-				<div>
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=videosyt' ) ); ?>" class="vyt-back-link">
-						← <?php esc_html_e( 'Volver a Galerías', 'videosyt' ); ?>
-					</a>
-					<h1>
-						<?php
-						echo $is_edit
-							? esc_html__( 'Editar Galería YouTube', 'videosyt' )
-							: esc_html__( 'Nueva Galería YouTube', 'videosyt' );
-						?>
-					</h1>
+			<div class="vyt-admin-header vyt-builder-topbar">
+				<div class="vyt-brand-title">
+					<img class="vyt-brand-icon" src="<?php echo esc_url( VIDEOSYT_PLUGIN_URL . 'assets/images/plugin-icon.svg' ); ?>" alt="VideosYT" width="42" height="42" />
+					<div>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=videosyt' ) ); ?>" class="vyt-back-link">
+							← <?php esc_html_e( 'Volver a Galerías', 'videosyt' ); ?>
+						</a>
+						<h1>
+							<?php
+							echo $is_edit
+								? esc_html__( 'Constructor de Galería YouTube', 'videosyt' )
+								: esc_html__( 'Nueva Galería YouTube', 'videosyt' );
+							?>
+							<span class="vyt-ver-pill">v<?php echo esc_html( VIDEOSYT_VERSION ); ?></span>
+						</h1>
+					</div>
 				</div>
 				<div class="vyt-header-actions">
 					<?php if ( $is_edit ) : ?>
-						<button type="button" class="button vyt-sync-now" data-id="<?php echo esc_attr( (string) $edit_id ); ?>">
-							<?php esc_html_e( 'Sincronizar ahora', 'videosyt' ); ?>
+						<button type="button" class="button vyt-btn-soft vyt-sync-now" data-id="<?php echo esc_attr( (string) $edit_id ); ?>">
+							↻ <?php esc_html_e( 'Sincronizar ahora', 'videosyt' ); ?>
 						</button>
 					<?php endif; ?>
-					<button type="button" id="vyt-save-gallery-btn" class="button button-primary button-large">
-						<?php esc_html_e( 'Guardar Galería', 'videosyt' ); ?>
+					<button type="button" id="vyt-save-gallery-btn" class="button button-primary button-large vyt-btn-accent">
+						✓ <?php esc_html_e( 'Guardar Galería', 'videosyt' ); ?>
 					</button>
 				</div>
 			</div>
@@ -381,12 +387,12 @@ final class AdminController {
 					</div>
 
 					<nav class="vyt-builder-tabs" role="tablist">
-						<button type="button" class="vyt-tab-btn is-active" data-tab="sources"><?php esc_html_e( '1. Fuentes', 'videosyt' ); ?></button>
-						<button type="button" class="vyt-tab-btn" data-tab="header"><?php esc_html_e( '2. Cabecera', 'videosyt' ); ?></button>
-						<button type="button" class="vyt-tab-btn" data-tab="layout"><?php esc_html_e( '3. Layout', 'videosyt' ); ?></button>
-						<button type="button" class="vyt-tab-btn" data-tab="player"><?php esc_html_e( '4. Reproductor', 'videosyt' ); ?></button>
-						<button type="button" class="vyt-tab-btn" data-tab="styling"><?php esc_html_e( '5. Diseño', 'videosyt' ); ?></button>
-						<button type="button" class="vyt-tab-btn" data-tab="seo"><?php esc_html_e( '6. SEO & Cron', 'videosyt' ); ?></button>
+						<button type="button" class="vyt-tab-btn is-active" data-tab="sources">📺 <?php esc_html_e( 'Fuentes', 'videosyt' ); ?></button>
+						<button type="button" class="vyt-tab-btn" data-tab="header">🏷 <?php esc_html_e( 'Cabecera', 'videosyt' ); ?></button>
+						<button type="button" class="vyt-tab-btn" data-tab="layout">🎞 <?php esc_html_e( 'Layout & Slider', 'videosyt' ); ?></button>
+						<button type="button" class="vyt-tab-btn" data-tab="player">▶ <?php esc_html_e( 'Reproductor', 'videosyt' ); ?></button>
+						<button type="button" class="vyt-tab-btn" data-tab="styling">🎨 <?php esc_html_e( 'Diseño & Fuentes', 'videosyt' ); ?></button>
+						<button type="button" class="vyt-tab-btn" data-tab="seo">⚡ <?php esc_html_e( 'SEO & Cron', 'videosyt' ); ?></button>
 					</nav>
 
 					<!-- TAB 1: FUENTES Y GRUPOS -->
@@ -467,24 +473,47 @@ final class AdminController {
 						</label>
 					</section>
 
-					<!-- TAB 3: LAYOUT Y GRID -->
+					<!-- TAB 3: LAYOUT Y SLIDER -->
 					<section class="vyt-tab-panel" data-panel="layout">
-						<div class="vyt-grid-2">
-							<div class="vyt-field">
-								<label for="vyt-card-style"><?php esc_html_e( 'Layout de vista previa de video', 'videosyt' ); ?></label>
-								<select id="vyt-card-style">
-									<option value="classic"><?php esc_html_e( 'Classic (Cuadrícula limpia)', 'videosyt' ); ?></option>
-									<option value="cinema"><?php esc_html_e( 'Cinema (Enfoque visual grande)', 'videosyt' ); ?></option>
-									<option value="horizontal"><?php esc_html_e( 'Horizontal (Lista lateral)', 'videosyt' ); ?></option>
-								</select>
+						<div class="vyt-field">
+							<label><?php esc_html_e( 'Modo de visualización', 'videosyt' ); ?></label>
+							<div class="vyt-segmented-cards" id="vyt-direction-cards">
+								<button type="button" class="vyt-seg-card" data-direction-val="vertical">
+									<strong>⊞ <?php esc_html_e( 'Cuadrícula (Grid)', 'videosyt' ); ?></strong>
+									<span><?php esc_html_e( 'Filas y columnas responsive', 'videosyt' ); ?></span>
+								</button>
+								<button type="button" class="vyt-seg-card" data-direction-val="horizontal">
+									<strong>⇄ <?php esc_html_e( 'Slider / Carrusel', 'videosyt' ); ?></strong>
+									<span><?php esc_html_e( 'Flechas, puntos, táctil y autoplay', 'videosyt' ); ?></span>
+								</button>
 							</div>
-							<div class="vyt-field">
-								<label for="vyt-direction"><?php esc_html_e( 'Dirección / Modo', 'videosyt' ); ?></label>
-								<select id="vyt-direction">
-									<option value="vertical"><?php esc_html_e( 'Vertical (Cuadrícula)', 'videosyt' ); ?></option>
-									<option value="horizontal"><?php esc_html_e( 'Horizontal (Carrusel / Slider táctil)', 'videosyt' ); ?></option>
-								</select>
+							<select id="vyt-direction" style="display:none;">
+								<option value="vertical"><?php esc_html_e( 'Vertical (Cuadrícula)', 'videosyt' ); ?></option>
+								<option value="horizontal"><?php esc_html_e( 'Horizontal (Carrusel / Slider táctil)', 'videosyt' ); ?></option>
+							</select>
+						</div>
+
+						<div id="vyt-slider-options-box" class="vyt-subpanel">
+							<h4>⇄ <?php esc_html_e( 'Opciones del Slider / Carrusel', 'videosyt' ); ?></h4>
+							<div class="vyt-checks-grid">
+								<label class="vyt-checkbox"><input type="checkbox" id="vyt-slider-arrows" /> <?php esc_html_e( 'Mostrar flechas laterales', 'videosyt' ); ?></label>
+								<label class="vyt-checkbox"><input type="checkbox" id="vyt-slider-dots" /> <?php esc_html_e( 'Mostrar puntos indicadores', 'videosyt' ); ?></label>
+								<label class="vyt-checkbox"><input type="checkbox" id="vyt-slider-autoplay" /> <?php esc_html_e( 'Reproducción automática (Autoplay)', 'videosyt' ); ?></label>
+								<label class="vyt-checkbox"><input type="checkbox" id="vyt-slider-loop" /> <?php esc_html_e( 'Bucle infinito (Loop)', 'videosyt' ); ?></label>
 							</div>
+							<div class="vyt-field" style="margin-top:8px;">
+								<label for="vyt-slider-speed"><?php esc_html_e( 'Intervalo de Autoplay (segundos)', 'videosyt' ); ?></label>
+								<input type="number" id="vyt-slider-speed" min="2" max="20" value="5" />
+							</div>
+						</div>
+
+						<div class="vyt-field">
+							<label for="vyt-card-style"><?php esc_html_e( 'Layout de vista previa de video', 'videosyt' ); ?></label>
+							<select id="vyt-card-style">
+								<option value="classic"><?php esc_html_e( 'Classic (Cuadrícula limpia)', 'videosyt' ); ?></option>
+								<option value="cinema"><?php esc_html_e( 'Cinema (Enfoque visual grande)', 'videosyt' ); ?></option>
+								<option value="horizontal"><?php esc_html_e( 'Horizontal (Lista lateral)', 'videosyt' ); ?></option>
+							</select>
 						</div>
 						<div class="vyt-grid-3">
 							<div class="vyt-field">
@@ -610,9 +639,71 @@ final class AdminController {
 						</button>
 
 						<div class="vyt-field" style="margin-top:14px;">
-							<label for="vyt-border-radius"><?php esc_html_e( 'Radio de bordes (px)', 'videosyt' ); ?></label>
+							<label for="vyt-border-radius"><?php esc_html_e( 'Radio de bordes (px)', 'videosyt' ); ?>: <strong id="vyt-radius-val">12px</strong></label>
 							<input type="range" id="vyt-border-radius" min="0" max="28" value="12" />
 						</div>
+
+						<hr />
+						<h4>Aa <?php esc_html_e( 'Tipografía (Fuente, Color, Tamaño y Grosor)', 'videosyt' ); ?></h4>
+						<?php
+						$typo_targets = array(
+							'channel_title' => __( 'Título del Canal (Cabecera)', 'videosyt' ),
+							'video_title'   => __( 'Título de Videos (Lista / Grid / Slider)', 'videosyt' ),
+							'popup_title'   => __( 'Título del Video (Popup / Lightbox)', 'videosyt' ),
+						);
+						$font_options = array(
+							'inherit'                 => __( 'Heredar del tema', 'videosyt' ),
+							'system-ui'               => 'System UI',
+							'Inter, sans-serif'       => 'Inter',
+							'Roboto, sans-serif'      => 'Roboto',
+							'Montserrat, sans-serif'  => 'Montserrat',
+							'Poppins, sans-serif'     => 'Poppins',
+							'Georgia, serif'          => 'Georgia Serif',
+							'monospace'               => 'Monospace',
+						);
+						$weight_options = array(
+							'400' => __( 'Normal (400)', 'videosyt' ),
+							'500' => __( 'Medium (500)', 'videosyt' ),
+							'600' => __( 'SemiBold (600)', 'videosyt' ),
+							'700' => __( 'Bold (700)', 'videosyt' ),
+							'800' => __( 'ExtraBold (800)', 'videosyt' ),
+							'900' => __( 'Black (900)', 'videosyt' ),
+						);
+						foreach ( $typo_targets as $tkey => $tlabel ) :
+							?>
+							<div class="vyt-typo-card" data-typo-group="<?php echo esc_attr( $tkey ); ?>">
+								<div class="vyt-typo-card-title"><?php echo esc_html( $tlabel ); ?></div>
+								<div class="vyt-typo-controls">
+									<div class="vyt-field">
+										<label><?php esc_html_e( 'Fuente', 'videosyt' ); ?></label>
+										<select data-typo-field="font">
+											<?php foreach ( $font_options as $fval => $flabel ) : ?>
+												<option value="<?php echo esc_attr( $fval ); ?>"><?php echo esc_html( $flabel ); ?></option>
+											<?php endforeach; ?>
+										</select>
+									</div>
+									<div class="vyt-field">
+										<label><?php esc_html_e( 'Grosor', 'videosyt' ); ?></label>
+										<select data-typo-field="weight">
+											<?php foreach ( $weight_options as $wval => $wlabel ) : ?>
+												<option value="<?php echo esc_attr( $wval ); ?>"><?php echo esc_html( $wlabel ); ?></option>
+											<?php endforeach; ?>
+										</select>
+									</div>
+									<div class="vyt-field">
+										<label><?php esc_html_e( 'Tamaño (px)', 'videosyt' ); ?></label>
+										<input type="number" min="11" max="48" data-typo-field="size" />
+									</div>
+									<div class="vyt-field">
+										<label><?php esc_html_e( 'Color', 'videosyt' ); ?></label>
+										<div class="vyt-typo-color-wrap">
+											<input type="color" data-typo-field="color" />
+											<button type="button" class="button button-small vyt-clear-typo-color" title="<?php esc_attr_e( 'Usar color del skin', 'videosyt' ); ?>">↺</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						<?php endforeach; ?>
 					</section>
 
 					<!-- TAB 6: SEO & CRON -->
@@ -637,12 +728,23 @@ final class AdminController {
 				<!-- Panel de vista previa en vivo -->
 				<div class="vyt-builder-preview-pane">
 					<div class="vyt-preview-toolbar">
-						<strong><?php esc_html_e( 'Vista previa en vivo', 'videosyt' ); ?></strong>
+						<div class="vyt-preview-toolbar-left">
+							<span class="vyt-live-dot"></span>
+							<strong><?php esc_html_e( 'Vista previa en vivo', 'videosyt' ); ?></strong>
+						</div>
+						<div class="vyt-preview-devices" role="group" aria-label="<?php esc_attr_e( 'Dispositivo de vista previa', 'videosyt' ); ?>">
+							<button type="button" class="vyt-device-btn is-active" data-device="desktop">🖥 <?php esc_html_e( 'Escritorio', 'videosyt' ); ?></button>
+							<button type="button" class="vyt-device-btn" data-device="tablet">📱 <?php esc_html_e( 'Tablet', 'videosyt' ); ?></button>
+							<button type="button" class="vyt-device-btn" data-device="mobile">📲 <?php esc_html_e( 'Móvil', 'videosyt' ); ?></button>
+							<button type="button" class="vyt-device-btn vyt-popup-preview-btn" id="vyt-preview-popup-btn">▶ <?php esc_html_e( 'Ver Popup', 'videosyt' ); ?></button>
+						</div>
 						<span id="vyt-live-shortcode" class="vyt-shortcode-pill">
 							<?php echo $is_edit ? esc_html( '[videosyt id="' . $edit_id . '"]' ) : esc_html__( 'Guarda para obtener el shortcode', 'videosyt' ); ?>
 						</span>
 					</div>
-					<div id="vyt-live-preview" class="vyt-live-preview-stage"></div>
+					<div class="vyt-preview-canvas">
+						<div id="vyt-live-preview" class="vyt-live-preview-stage is-desktop"></div>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -785,11 +887,8 @@ final class AdminController {
 				</div>
 			</div>
 			<div class="vyt-author-actions">
-				<a href="https://wa.me/51994447715" target="_blank" rel="noopener noreferrer" class="button button-primary">
+				<a href="https://wa.me/51994447715" target="_blank" rel="noopener noreferrer" class="button button-primary vyt-btn-accent">
 					<?php esc_html_e( 'Contactar por WhatsApp (+51 994447715)', 'videosyt' ); ?>
-				</a>
-				<a href="https://github.com/AbelDM/VideosYT" target="_blank" rel="noopener noreferrer" class="button">
-					<?php esc_html_e( 'Repositorio GitHub', 'videosyt' ); ?>
 				</a>
 			</div>
 		</section>

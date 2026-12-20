@@ -27,6 +27,8 @@ final class Sanitizer {
 	public const SHORTS_FILTERS = array( 'all', 'exclude', 'only' );
 	public const SYNC_INTERVALS = array( 'hourly', 'videosyt_6hours', 'twicedaily', 'daily', 'manual' );
 	public const SOURCE_TYPES   = array( 'auto', 'channel', 'playlist', 'video', 'search' );
+	public const FONT_WEIGHTS   = array( '400', '500', '600', '700', '800', '900' );
+	public const FONT_FAMILIES  = array( 'inherit', 'system-ui', 'Inter, sans-serif', 'Roboto, sans-serif', 'Montserrat, sans-serif', 'Poppins, sans-serif', 'Georgia, serif', 'monospace' );
 
 	/**
 	 * Sanitiza el payload completo de una galería antes de persistirla en MySQL.
@@ -134,8 +136,9 @@ final class Sanitizer {
 		$layout_in  = isset( $raw['layout'] ) && is_array( $raw['layout'] ) ? $raw['layout'] : array();
 		$player_in  = isset( $raw['player'] ) && is_array( $raw['player'] ) ? $raw['player'] : array();
 		$popup_in   = isset( $player_in['popup_elements'] ) && is_array( $player_in['popup_elements'] ) ? $player_in['popup_elements'] : array();
-		$styling_in = isset( $raw['styling'] ) && is_array( $raw['styling'] ) ? $raw['styling'] : array();
-		$seo_in     = isset( $raw['seo'] ) && is_array( $raw['seo'] ) ? $raw['seo'] : array();
+		$styling_in    = isset( $raw['styling'] ) && is_array( $raw['styling'] ) ? $raw['styling'] : array();
+		$typography_in = isset( $raw['typography'] ) && is_array( $raw['typography'] ) ? $raw['typography'] : array();
+		$seo_in        = isset( $raw['seo'] ) && is_array( $raw['seo'] ) ? $raw['seo'] : array();
 
 		$popup_keys     = array_keys( $defaults['player']['popup_elements'] );
 		$popup_elements = array();
@@ -158,19 +161,24 @@ final class Sanitizer {
 				'subscribers_text' => mb_substr( sanitize_text_field( (string) ( $header_in['subscribers_text'] ?? '' ) ), 0, 60 ),
 			),
 			'layout'          => array(
-				'card_style'    => $this->whitelist( (string) ( $layout_in['card_style'] ?? 'classic' ), self::CARD_STYLES, 'classic' ),
-				'direction'     => $this->whitelist( (string) ( $layout_in['direction'] ?? 'vertical' ), self::DIRECTIONS, 'vertical' ),
-				'cols_desktop'  => max( 1, min( 6, absint( $layout_in['cols_desktop'] ?? 3 ) ) ),
-				'cols_tablet'   => max( 1, min( 4, absint( $layout_in['cols_tablet'] ?? 2 ) ) ),
-				'cols_mobile'   => max( 1, min( 2, absint( $layout_in['cols_mobile'] ?? 1 ) ) ),
-				'rows'          => max( 1, min( 12, absint( $layout_in['rows'] ?? 3 ) ) ),
-				'gutter'        => max( 0, min( 48, absint( $layout_in['gutter'] ?? 20 ) ) ),
-				'navigation'    => $this->whitelist( (string) ( $layout_in['navigation'] ?? 'load_more' ), self::NAV_MODES, 'load_more' ),
-				'enable_search' => ! empty( $layout_in['enable_search'] ),
-				'show_duration' => ! empty( $layout_in['show_duration'] ),
-				'show_date'     => ! empty( $layout_in['show_date'] ),
-				'show_views'    => ! empty( $layout_in['show_views'] ),
-				'show_excerpt'  => ! empty( $layout_in['show_excerpt'] ),
+				'card_style'      => $this->whitelist( (string) ( $layout_in['card_style'] ?? 'classic' ), self::CARD_STYLES, 'classic' ),
+				'direction'       => $this->whitelist( (string) ( $layout_in['direction'] ?? 'vertical' ), self::DIRECTIONS, 'vertical' ),
+				'cols_desktop'    => max( 1, min( 6, absint( $layout_in['cols_desktop'] ?? 3 ) ) ),
+				'cols_tablet'     => max( 1, min( 4, absint( $layout_in['cols_tablet'] ?? 2 ) ) ),
+				'cols_mobile'     => max( 1, min( 2, absint( $layout_in['cols_mobile'] ?? 1 ) ) ),
+				'rows'            => max( 1, min( 12, absint( $layout_in['rows'] ?? 3 ) ) ),
+				'gutter'          => max( 0, min( 48, absint( $layout_in['gutter'] ?? 20 ) ) ),
+				'navigation'      => $this->whitelist( (string) ( $layout_in['navigation'] ?? 'load_more' ), self::NAV_MODES, 'load_more' ),
+				'enable_search'   => ! empty( $layout_in['enable_search'] ),
+				'show_duration'   => ! empty( $layout_in['show_duration'] ),
+				'show_date'       => ! empty( $layout_in['show_date'] ),
+				'show_views'      => ! empty( $layout_in['show_views'] ),
+				'show_excerpt'    => ! empty( $layout_in['show_excerpt'] ),
+				'slider_arrows'   => ! empty( $layout_in['slider_arrows'] ),
+				'slider_dots'     => ! empty( $layout_in['slider_dots'] ),
+				'slider_autoplay' => ! empty( $layout_in['slider_autoplay'] ),
+				'slider_speed'    => max( 2, min( 20, absint( $layout_in['slider_speed'] ?? 5 ) ) ),
+				'slider_loop'     => ! empty( $layout_in['slider_loop'] ),
 			),
 			'player'          => array(
 				'mode'             => $this->whitelist( (string) ( $player_in['mode'] ?? 'popup' ), self::PLAYER_MODES, 'popup' ),
@@ -191,6 +199,11 @@ final class Sanitizer {
 				'popup_bg'      => $this->sanitize_hex( (string) ( $styling_in['popup_bg'] ?? '' ) ),
 				'popup_text'    => $this->sanitize_hex( (string) ( $styling_in['popup_text'] ?? '' ) ),
 				'border_radius' => max( 0, min( 32, absint( $styling_in['border_radius'] ?? 12 ) ) ),
+			),
+			'typography'      => array(
+				'channel_title' => $this->sanitize_typo_group( $typography_in['channel_title'] ?? array(), 20, '700' ),
+				'video_title'   => $this->sanitize_typo_group( $typography_in['video_title'] ?? array(), 15, '600' ),
+				'popup_title'   => $this->sanitize_typo_group( $typography_in['popup_title'] ?? array(), 20, '700' ),
 			),
 			'seo'             => array(
 				'enable_schema' => ! empty( $seo_in['enable_schema'] ),
@@ -240,5 +253,23 @@ final class Sanitizer {
 	 */
 	public function whitelist( string $value, array $allowed, string $default ): string {
 		return in_array( $value, $allowed, true ) ? $value : $default;
+	}
+
+	/**
+	 * Sanitiza un grupo de configuración tipográfica (fuente, color, tamaño y grosor).
+	 *
+	 * @param mixed  $raw            Datos de entrada.
+	 * @param int    $default_size   Tamaño por defecto en px.
+	 * @param string $default_weight Peso tipográfico por defecto.
+	 * @return array{font: string, color: string, size: int, weight: string}
+	 */
+	private function sanitize_typo_group( mixed $raw, int $default_size, string $default_weight ): array {
+		$arr = is_array( $raw ) ? $raw : array();
+		return array(
+			'font'   => $this->whitelist( (string) ( $arr['font'] ?? 'inherit' ), self::FONT_FAMILIES, 'inherit' ),
+			'color'  => $this->sanitize_hex( (string) ( $arr['color'] ?? '' ) ),
+			'size'   => max( 11, min( 48, absint( $arr['size'] ?? $default_size ) ) ),
+			'weight' => $this->whitelist( (string) ( $arr['weight'] ?? $default_weight ), self::FONT_WEIGHTS, $default_weight ),
+		);
 	}
 }

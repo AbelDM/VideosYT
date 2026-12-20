@@ -156,12 +156,68 @@
 		}
 
 		initCarousel() {
+			const layout = this.data.layout || {};
 			const prev = this.root.querySelector('.vyt-carousel-prev');
 			const next = this.root.querySelector('.vyt-carousel-next');
-			const step = () => Math.max(260, this.grid.clientWidth * 0.8);
+			const dotsWrap = this.root.querySelector('[data-vyt-dots]');
+			const loop = Boolean(layout.slider_loop ?? true);
+			const step = () => Math.max(260, this.grid.clientWidth * 0.85);
 
-			if (prev) prev.addEventListener('click', () => this.grid.scrollBy({ left: -step(), behavior: 'smooth' }));
-			if (next) next.addEventListener('click', () => this.grid.scrollBy({ left: step(), behavior: 'smooth' }));
+			const slideNext = () => {
+				const maxScroll = this.grid.scrollWidth - this.grid.clientWidth;
+				if (loop && this.grid.scrollLeft >= maxScroll - 8) {
+					this.grid.scrollTo({ left: 0, behavior: 'smooth' });
+				} else {
+					this.grid.scrollBy({ left: step(), behavior: 'smooth' });
+				}
+			};
+
+			const slidePrev = () => {
+				const maxScroll = this.grid.scrollWidth - this.grid.clientWidth;
+				if (loop && this.grid.scrollLeft <= 8) {
+					this.grid.scrollTo({ left: maxScroll, behavior: 'smooth' });
+				} else {
+					this.grid.scrollBy({ left: -step(), behavior: 'smooth' });
+				}
+			};
+
+			if (prev) prev.addEventListener('click', slidePrev);
+			if (next) next.addEventListener('click', slideNext);
+
+			// Puntos indicadores del slider sincronizados con el desplazamiento.
+			const syncDots = () => {
+				if (!dotsWrap) return;
+				const pages = Math.max(1, Math.ceil(this.grid.scrollWidth / Math.max(1, this.grid.clientWidth)));
+				if (dotsWrap.childNodes.length !== pages) {
+					dotsWrap.replaceChildren();
+					for (let i = 0; i < pages; i += 1) {
+						const dot = el('button', 'vyt-slider-dot' + (i === 0 ? ' is-active' : ''));
+						dot.type = 'button';
+						dot.setAttribute('aria-label', `${i + 1}`);
+						dot.addEventListener('click', () => {
+							this.grid.scrollTo({ left: i * this.grid.clientWidth, behavior: 'smooth' });
+						});
+						dotsWrap.appendChild(dot);
+					}
+				}
+				const activeIdx = Math.min(pages - 1, Math.round(this.grid.scrollLeft / Math.max(1, this.grid.clientWidth)));
+				dotsWrap.querySelectorAll('.vyt-slider-dot').forEach((d, i) => d.classList.toggle('is-active', i === activeIdx));
+			};
+
+			this.grid.addEventListener('scroll', () => window.requestAnimationFrame(syncDots), { passive: true });
+			window.addEventListener('resize', syncDots);
+			setTimeout(syncDots, 120);
+
+			// Autoplay del slider (se pausa al pasar el cursor).
+			if (layout.slider_autoplay) {
+				const intervalMs = Math.max(2000, (Number(layout.slider_speed) || 5) * 1000);
+				let timer = setInterval(slideNext, intervalMs);
+				this.root.addEventListener('mouseenter', () => clearInterval(timer));
+				this.root.addEventListener('mouseleave', () => {
+					clearInterval(timer);
+					timer = setInterval(slideNext, intervalMs);
+				});
+			}
 
 			let isDown = false;
 			let startX = 0;
@@ -335,11 +391,20 @@
 			backdrop.setAttribute('role', 'dialog');
 			backdrop.setAttribute('aria-modal', 'true');
 
-			// Hereda colores del popup definidos en la galería.
+			// Hereda colores y tipografía del popup definidos en la galería.
 			const styles = getComputedStyle(this.root);
 			const modal = el('div', 'vyt-modal');
-			modal.style.setProperty('--vyt-popup-bg', styles.getPropertyValue('--vyt-popup-bg'));
-			modal.style.setProperty('--vyt-popup-text', styles.getPropertyValue('--vyt-popup-text'));
+			[
+				'--vyt-popup-bg',
+				'--vyt-popup-text',
+				'--vyt-popup-title-font',
+				'--vyt-popup-title-color',
+				'--vyt-popup-title-size',
+				'--vyt-popup-title-weight',
+			].forEach((prop) => {
+				const val = styles.getPropertyValue(prop);
+				if (val) modal.style.setProperty(prop, val);
+			});
 
 			const closeBtn = el('button', 'vyt-modal-close', '×');
 			closeBtn.type = 'button';

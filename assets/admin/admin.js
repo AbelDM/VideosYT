@@ -1,5 +1,5 @@
 /**
- * VideosYT — Lógica del Constructor Visual, Vista Previa en Vivo y Ajustes (Vanilla ES6+).
+ * VideosYT — Constructor Visual Moderno con Vista Previa 100% en Vivo (Vanilla ES6+).
  */
 (() => {
 	'use strict';
@@ -28,7 +28,7 @@
 	const el = (tag, className, text) => {
 		const node = document.createElement(tag);
 		if (className) node.className = className;
-		if (text !== undefined) node.textContent = String(text);
+		if (text !== undefined && text !== null) node.textContent = String(text);
 		return node;
 	};
 
@@ -137,14 +137,29 @@
 	if (!saveBtn || !cfg.gallery) return;
 
 	const state = JSON.parse(JSON.stringify(cfg.gallery));
+	state.settings.typography = state.settings.typography || {
+		channel_title: { font: 'inherit', color: '', size: 20, weight: '700' },
+		video_title: { font: 'inherit', color: '', size: 15, weight: '600' },
+		popup_title: { font: 'inherit', color: '', size: 20, weight: '700' },
+	};
+
+	let previewDevice = 'desktop';
+	let activePreviewGroupIdx = 0;
 
 	const SKINS = {
-		light: { bg: '#ffffff', text: '#111827', headerBg: '#f9fafb', headerText: '#111827', accent: '#e11d48', cardBg: '#ffffff', cardText: '#111827', tabBg: '#f3f4f6', tabText: '#374151' },
-		dark: { bg: '#0f172a', text: '#f8fafc', headerBg: '#1e293b', headerText: '#f8fafc', accent: '#ef4444', cardBg: '#1e293b', cardText: '#f8fafc', tabBg: '#1e293b', tabText: '#cbd5e1' },
-		red: { bg: '#fff5f5', text: '#1f2937', headerBg: '#dc2626', headerText: '#ffffff', accent: '#dc2626', cardBg: '#ffffff', cardText: '#1f2937', tabBg: '#fee2e2', tabText: '#991b1b' },
-		deep_blue: { bg: '#0b192c', text: '#f1f5f9', headerBg: '#132a4a', headerText: '#ffffff', accent: '#3b82f6', cardBg: '#132a4a', cardText: '#f8fafc', tabBg: '#132a4a', tabText: '#dbeafe' },
-		minimal: { bg: '#ffffff', text: '#18181b', headerBg: 'transparent', headerText: '#18181b', accent: '#18181b', cardBg: 'transparent', cardText: '#18181b', tabBg: '#f4f4f5', tabText: '#52525b' },
+		light: { bg: '#ffffff', text: '#111827', headerBg: '#f9fafb', headerText: '#111827', accent: '#e11d48', cardBg: '#ffffff', cardText: '#111827', tabBg: '#f3f4f6', tabText: '#374151', popupBg: '#ffffff', popupText: '#111827' },
+		dark: { bg: '#0f172a', text: '#f8fafc', headerBg: '#1e293b', headerText: '#f8fafc', accent: '#ef4444', cardBg: '#1e293b', cardText: '#f8fafc', tabBg: '#1e293b', tabText: '#cbd5e1', popupBg: '#0f172a', popupText: '#f8fafc' },
+		red: { bg: '#fff5f5', text: '#1f2937', headerBg: '#dc2626', headerText: '#ffffff', accent: '#dc2626', cardBg: '#ffffff', cardText: '#1f2937', tabBg: '#fee2e2', tabText: '#991b1b', popupBg: '#ffffff', popupText: '#1f2937' },
+		deep_blue: { bg: '#0b192c', text: '#f1f5f9', headerBg: '#132a4a', headerText: '#ffffff', accent: '#3b82f6', cardBg: '#132a4a', cardText: '#f8fafc', tabBg: '#132a4a', tabText: '#dbeafe', popupBg: '#0b192c', popupText: '#f8fafc' },
+		minimal: { bg: '#ffffff', text: '#18181b', headerBg: 'transparent', headerText: '#18181b', accent: '#18181b', cardBg: 'transparent', cardText: '#18181b', tabBg: '#f4f4f5', tabText: '#52525b', popupBg: '#ffffff', popupText: '#18181b' },
 	};
+
+	const SAMPLE_VIDEOS = [
+		{ id: 's1', title: 'Cómo optimizar Core Web Vitals al 100% en WordPress', description: 'Aprende técnicas profesionales de Facade Player y carga condicional.', duration_label: '08:42', views: 18420, likes: 1240, approval_ratio: 98.4, published_at: '2026-11-12', thumbnail: '' },
+		{ id: 's2', title: 'Guía completa de YouTube Data API v3 con caché local', description: 'Protege tu cuota diaria y sincroniza canales con WP-Cron.', duration_label: '12:15', views: 9630, likes: 810, approval_ratio: 97.9, published_at: '2026-11-28', thumbnail: '' },
+		{ id: 's3', title: 'Diseño moderno de galerías y Sliders táctiles en CSS3', description: 'Personaliza fuentes, colores y layouts sin depender de jQuery.', duration_label: '06:19', views: 24100, likes: 2150, approval_ratio: 99.1, published_at: '2026-12-05', thumbnail: '' },
+		{ id: 's4', title: 'Seguridad OWASP para plugins profesionales de WordPress', description: 'Cifrado AES-256-CBC, nonces, sanitización y rate limiting.', duration_label: '14:05', views: 15280, likes: 1390, approval_ratio: 98.8, published_at: '2026-12-14', thumbnail: '' },
+	];
 
 	// Pestañas del constructor.
 	document.querySelectorAll('.vyt-tab-btn').forEach((btn) => {
@@ -152,6 +167,15 @@
 			const target = btn.dataset.tab;
 			document.querySelectorAll('.vyt-tab-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
 			document.querySelectorAll('.vyt-tab-panel').forEach((p) => p.classList.toggle('is-active', p.dataset.panel === target));
+		});
+	});
+
+	// Selector de dispositivo en la barra de vista previa.
+	document.querySelectorAll('.vyt-device-btn[data-device]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			previewDevice = btn.dataset.device;
+			document.querySelectorAll('.vyt-device-btn[data-device]').forEach((b) => b.classList.toggle('is-active', b === btn));
+			renderPreview();
 		});
 	});
 
@@ -199,6 +223,7 @@
 			delGroupBtn.addEventListener('click', () => {
 				if (state.sources.length > 1) {
 					state.sources.splice(gIdx, 1);
+					activePreviewGroupIdx = 0;
 					renderGroups();
 					renderPreview();
 				}
@@ -264,8 +289,8 @@
 		renderPreview();
 	});
 
-	// Enlace bidireccional de controles al estado.
-	const bindVal = (id, getter, setter, eventName = 'input') => {
+	// Enlace bidireccional de controles al estado + actualización inmediata de la vista previa.
+	const bindVal = (id, getter, setter, extraEvents = []) => {
 		const node = document.getElementById(id);
 		if (!node) return;
 		if (node.type === 'checkbox') {
@@ -273,16 +298,19 @@
 			node.addEventListener('change', () => { setter(node.checked); renderPreview(); });
 		} else {
 			node.value = getter() ?? '';
-			node.addEventListener(eventName, () => { setter(node.value); renderPreview(); });
+			const handler = () => { setter(node.value); renderPreview(); };
+			node.addEventListener('input', handler);
+			node.addEventListener('change', handler);
+			extraEvents.forEach((ev) => node.addEventListener(ev, handler));
 		}
 	};
 
 	bindVal('vyt-gallery-name', () => state.name, (v) => { state.name = v; });
-	bindVal('vyt-shorts-filter', () => state.settings.shorts_filter, (v) => { state.settings.shorts_filter = v; }, 'change');
+	bindVal('vyt-shorts-filter', () => state.settings.shorts_filter, (v) => { state.settings.shorts_filter = v; });
 	bindVal('vyt-max-results', () => state.settings.max_results, (v) => { state.settings.max_results = Number(v); });
 	bindVal('vyt-hide-single-tab', () => state.settings.hide_single_tab, (v) => { state.settings.hide_single_tab = v; });
 
-	bindVal('vyt-header-layout', () => state.settings.header.layout, (v) => { state.settings.header.layout = v; }, 'change');
+	bindVal('vyt-header-layout', () => state.settings.header.layout, (v) => { state.settings.header.layout = v; });
 	bindVal('vyt-header-name', () => state.settings.header.channel_name, (v) => { state.settings.header.channel_name = v; });
 	bindVal('vyt-header-channel-url', () => state.settings.header.channel_url, (v) => { state.settings.header.channel_url = v; });
 	bindVal('vyt-header-desc', () => state.settings.header.description, (v) => { state.settings.header.description = v; });
@@ -290,21 +318,47 @@
 	bindVal('vyt-header-banner', () => state.settings.header.banner_url, (v) => { state.settings.header.banner_url = v; });
 	bindVal('vyt-header-subscribe', () => state.settings.header.show_subscribe, (v) => { state.settings.header.show_subscribe = v; });
 
-	bindVal('vyt-card-style', () => state.settings.layout.card_style, (v) => { state.settings.layout.card_style = v; }, 'change');
-	bindVal('vyt-direction', () => state.settings.layout.direction, (v) => { state.settings.layout.direction = v; }, 'change');
+	// Modo Grid vs Slider (tarjetas visuales + panel de opciones del slider).
+	const sliderBox = document.getElementById('vyt-slider-options-box');
+	const syncDirectionUI = () => {
+		const isSlider = state.settings.layout.direction === 'horizontal';
+		document.querySelectorAll('.vyt-seg-card[data-direction-val]').forEach((card) => {
+			card.classList.toggle('is-active', card.dataset.directionVal === state.settings.layout.direction);
+		});
+		if (sliderBox) sliderBox.classList.toggle('is-hidden', !isSlider);
+	};
+
+	document.querySelectorAll('.vyt-seg-card[data-direction-val]').forEach((card) => {
+		card.addEventListener('click', () => {
+			state.settings.layout.direction = card.dataset.directionVal;
+			const sel = document.getElementById('vyt-direction');
+			if (sel) sel.value = state.settings.layout.direction;
+			syncDirectionUI();
+			renderPreview();
+		});
+	});
+
+	bindVal('vyt-slider-arrows', () => state.settings.layout.slider_arrows ?? true, (v) => { state.settings.layout.slider_arrows = v; });
+	bindVal('vyt-slider-dots', () => state.settings.layout.slider_dots ?? true, (v) => { state.settings.layout.slider_dots = v; });
+	bindVal('vyt-slider-autoplay', () => state.settings.layout.slider_autoplay ?? false, (v) => { state.settings.layout.slider_autoplay = v; });
+	bindVal('vyt-slider-loop', () => state.settings.layout.slider_loop ?? true, (v) => { state.settings.layout.slider_loop = v; });
+	bindVal('vyt-slider-speed', () => state.settings.layout.slider_speed ?? 5, (v) => { state.settings.layout.slider_speed = Number(v); });
+
+	bindVal('vyt-card-style', () => state.settings.layout.card_style, (v) => { state.settings.layout.card_style = v; });
+	bindVal('vyt-direction', () => state.settings.layout.direction, (v) => { state.settings.layout.direction = v; syncDirectionUI(); });
 	bindVal('vyt-cols-desktop', () => state.settings.layout.cols_desktop, (v) => { state.settings.layout.cols_desktop = Number(v); });
 	bindVal('vyt-cols-tablet', () => state.settings.layout.cols_tablet, (v) => { state.settings.layout.cols_tablet = Number(v); });
 	bindVal('vyt-cols-mobile', () => state.settings.layout.cols_mobile, (v) => { state.settings.layout.cols_mobile = Number(v); });
 	bindVal('vyt-rows', () => state.settings.layout.rows, (v) => { state.settings.layout.rows = Number(v); });
 	bindVal('vyt-gutter', () => state.settings.layout.gutter, (v) => { state.settings.layout.gutter = Number(v); });
-	bindVal('vyt-navigation', () => state.settings.layout.navigation, (v) => { state.settings.layout.navigation = v; }, 'change');
+	bindVal('vyt-navigation', () => state.settings.layout.navigation, (v) => { state.settings.layout.navigation = v; });
 	bindVal('vyt-enable-search', () => state.settings.layout.enable_search, (v) => { state.settings.layout.enable_search = v; });
 	bindVal('vyt-show-duration', () => state.settings.layout.show_duration, (v) => { state.settings.layout.show_duration = v; });
 	bindVal('vyt-show-date', () => state.settings.layout.show_date, (v) => { state.settings.layout.show_date = v; });
 	bindVal('vyt-show-views', () => state.settings.layout.show_views, (v) => { state.settings.layout.show_views = v; });
 	bindVal('vyt-show-excerpt', () => state.settings.layout.show_excerpt, (v) => { state.settings.layout.show_excerpt = v; });
 
-	bindVal('vyt-player-mode', () => state.settings.player.mode, (v) => { state.settings.player.mode = v; }, 'change');
+	bindVal('vyt-player-mode', () => state.settings.player.mode, (v) => { state.settings.player.mode = v; });
 	bindVal('vyt-player-autoplay', () => state.settings.player.autoplay, (v) => { state.settings.player.autoplay = v; });
 	bindVal('vyt-player-privacy', () => state.settings.player.privacy_enhanced, (v) => { state.settings.player.privacy_enhanced = v; });
 
@@ -347,11 +401,186 @@
 		renderPreview();
 	});
 
-	bindVal('vyt-border-radius', () => state.settings.styling.border_radius, (v) => { state.settings.styling.border_radius = Number(v); });
-	bindVal('vyt-sync-interval', () => state.sync_interval, (v) => { state.sync_interval = v; }, 'change');
+	const radiusVal = document.getElementById('vyt-radius-val');
+	bindVal('vyt-border-radius', () => state.settings.styling.border_radius, (v) => {
+		state.settings.styling.border_radius = Number(v);
+		if (radiusVal) radiusVal.textContent = `${v}px`;
+	});
+	if (radiusVal) radiusVal.textContent = `${state.settings.styling.border_radius || 12}px`;
+
+	// Controles de Tipografía (Canal, Videos en lista y Popup).
+	document.querySelectorAll('.vyt-typo-card[data-typo-group]').forEach((card) => {
+		const groupKey = card.dataset.typoGroup;
+		const typo = state.settings.typography[groupKey] || { font: 'inherit', color: '', size: 16, weight: '700' };
+		state.settings.typography[groupKey] = typo;
+
+		const fontSel = card.querySelector('[data-typo-field="font"]');
+		const weightSel = card.querySelector('[data-typo-field="weight"]');
+		const sizeInp = card.querySelector('[data-typo-field="size"]');
+		const colorInp = card.querySelector('[data-typo-field="color"]');
+		const clearBtn = card.querySelector('.vyt-clear-typo-color');
+
+		if (fontSel) {
+			fontSel.value = typo.font || 'inherit';
+			fontSel.addEventListener('change', () => { typo.font = fontSel.value; renderPreview(); });
+		}
+		if (weightSel) {
+			weightSel.value = String(typo.weight || '700');
+			weightSel.addEventListener('change', () => { typo.weight = weightSel.value; renderPreview(); });
+		}
+		if (sizeInp) {
+			sizeInp.value = String(typo.size || 16);
+			sizeInp.addEventListener('input', () => { typo.size = Number(sizeInp.value) || 16; renderPreview(); });
+		}
+		if (colorInp) {
+			if (typo.color) colorInp.value = typo.color;
+			colorInp.addEventListener('input', () => { typo.color = colorInp.value; renderPreview(); });
+		}
+		if (clearBtn) {
+			clearBtn.addEventListener('click', () => { typo.color = ''; renderPreview(); });
+		}
+	});
+
+	bindVal('vyt-sync-interval', () => state.sync_interval, (v) => { state.sync_interval = v; });
 	bindVal('vyt-enable-schema', () => state.settings.seo.enable_schema, (v) => { state.settings.seo.enable_schema = v; });
 
-	// Vista previa en vivo segura (sin innerHTML).
+	// Helpers para obtener videos reales cacheados o de muestra.
+	const getPreviewVideos = () => {
+		const feed = cfg.previewFeed;
+		if (feed && Array.isArray(feed.groups) && feed.groups[activePreviewGroupIdx]?.videos?.length) {
+			return feed.groups[activePreviewGroupIdx].videos;
+		}
+		if (feed && Array.isArray(feed.groups) && feed.groups[0]?.videos?.length) {
+			return feed.groups[0].videos;
+		}
+		return SAMPLE_VIDEOS;
+	};
+
+	const applyTypo = (node, typoObj, fallbackColor) => {
+		if (!typoObj) return;
+		if (typoObj.font && typoObj.font !== 'inherit') node.style.fontFamily = typoObj.font;
+		if (typoObj.size) node.style.fontSize = `${typoObj.size}px`;
+		if (typoObj.weight) node.style.fontWeight = String(typoObj.weight);
+		node.style.color = typoObj.color || fallbackColor;
+	};
+
+	// Vista previa en vivo del Popup (Lightbox) con los 12 elementos y tipografía real.
+	const openPopupPreview = (video) => {
+		const st = state.settings.styling;
+		const palette = SKINS[st.skin] || SKINS.light;
+		const els = state.settings.player.popup_elements || {};
+		const popupBg = st.popup_bg || palette.popupBg;
+		const popupText = st.popup_text || palette.popupText;
+		const accent = st.accent_color || palette.accent;
+
+		const backdrop = el('div', 'vyt-pv-modal-backdrop');
+		const modal = el('div', 'vyt-pv-modal');
+		modal.style.background = popupBg;
+		modal.style.color = popupText;
+
+		const closeBtn = el('button', 'vyt-pv-modal-close', '×');
+		closeBtn.type = 'button';
+		closeBtn.addEventListener('click', () => backdrop.remove());
+		backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.remove(); });
+
+		const videoBox = el('div', 'vyt-pv-modal-video', '▶ Vista previa del reproductor YouTube');
+		const body = el('div', 'vyt-pv-modal-body');
+
+		if (els.title) {
+			const h3 = el('h3', '', video.title);
+			h3.style.margin = '0';
+			applyTypo(h3, state.settings.typography.popup_title, popupText);
+			body.appendChild(h3);
+		}
+
+		const stats = [];
+		if (els.views) stats.push(`👁 ${Number(video.views || 0).toLocaleString()} vistas`);
+		if (els.likes) stats.push(`👍 ${Number(video.likes || 0).toLocaleString()} Me gusta`);
+		if (els.dislikes_ratio) stats.push(`✓ ${video.approval_ratio || 98}% aprobación`);
+		if (els.published_at) stats.push(`📅 ${video.published_at || '2026-12-19'}`);
+		if (els.duration) stats.push(`⏱ ${video.duration_label || '08:42'}`);
+		if (stats.length) {
+			const statEl = el('div', '', stats.join('  •  '));
+			statEl.style.fontSize = '12.5px';
+			statEl.style.opacity = '0.82';
+			body.appendChild(statEl);
+		}
+
+		if (els.channel || els.subscribe || els.youtube_link) {
+			const row = el('div');
+			row.style.display = 'flex';
+			row.style.justifyContent = 'space-between';
+			row.style.alignItems = 'center';
+			row.style.flexWrap = 'wrap';
+			row.style.gap = '10px';
+			row.style.padding = '10px 0';
+			row.style.borderTop = '1px solid rgba(128,128,128,0.2)';
+			row.style.borderBottom = '1px solid rgba(128,128,128,0.2)';
+
+			if (els.channel) {
+				row.appendChild(el('strong', '', state.settings.header.channel_name || cfg.previewFeed?.channel_meta?.title || 'Canal de YouTube'));
+			}
+			const right = el('div');
+			right.style.display = 'flex';
+			right.style.gap = '8px';
+			if (els.subscribe) {
+				const sub = el('span', '', '▶ Suscribirse');
+				sub.style.background = '#ff0000';
+				sub.style.color = '#ffffff';
+				sub.style.padding = '5px 12px';
+				sub.style.borderRadius = '999px';
+				sub.style.fontSize = '12px';
+				sub.style.fontWeight = '700';
+				right.appendChild(sub);
+			}
+			if (els.youtube_link) {
+				const ytl = el('span', '', 'Ver en YouTube ↗');
+				ytl.style.border = `1px solid ${accent}`;
+				ytl.style.color = accent;
+				ytl.style.padding = '4px 10px';
+				ytl.style.borderRadius = '999px';
+				ytl.style.fontSize = '12px';
+				right.appendChild(ytl);
+			}
+			row.appendChild(right);
+			body.appendChild(row);
+		}
+
+		if (els.description) {
+			const desc = el('p', '', video.description || 'Descripción completa del video en el popup.');
+			desc.style.margin = '0';
+			desc.style.fontSize = '13px';
+			desc.style.opacity = '0.88';
+			body.appendChild(desc);
+		}
+
+		if (els.share) {
+			const share = el('div', '', 'Compartir: [Copiar enlace] [X] [Facebook] [WhatsApp] [LinkedIn]');
+			share.style.fontSize = '12px';
+			share.style.opacity = '0.8';
+			body.appendChild(share);
+		}
+
+		if (els.comments) {
+			const com = el('div', '', '💬 Comentarios de YouTube (cargados bajo demanda vía AJAX)');
+			com.style.fontSize = '12.5px';
+			com.style.padding = '10px';
+			com.style.borderRadius = '8px';
+			com.style.background = 'rgba(128,128,128,0.1)';
+			body.appendChild(com);
+		}
+
+		modal.append(closeBtn, videoBox, body);
+		backdrop.appendChild(modal);
+		document.body.appendChild(backdrop);
+	};
+
+	document.getElementById('vyt-preview-popup-btn')?.addEventListener('click', () => {
+		const vids = getPreviewVideos();
+		openPopupPreview(vids[0] || SAMPLE_VIDEOS[0]);
+	});
+
+	// === MOTOR DE VISTA PREVIA 100% EN VIVO ===
 	const previewStage = document.getElementById('vyt-live-preview');
 
 	const renderPreview = () => {
@@ -359,82 +588,223 @@
 		const st = state.settings.styling;
 		const ly = state.settings.layout;
 		const hd = state.settings.header;
+		const typo = state.settings.typography;
 		const palette = SKINS[st.skin] || SKINS.light;
+		const chMeta = cfg.previewFeed?.channel_meta || {};
 
 		const bg = st.bg_color || palette.bg;
 		const accent = st.accent_color || palette.accent;
-		const headerBg = hd.layout === 'accent' ? accent : (st.header_bg || palette.headerBg);
+		const headerBg = hd.layout === 'accent' ? accent : (hd.layout === 'minimal' ? 'transparent' : (st.header_bg || palette.headerBg));
 		const headerText = hd.layout === 'accent' ? '#ffffff' : (st.header_text || palette.headerText);
 		const cardBg = st.card_bg || palette.cardBg;
 		const cardText = st.card_text || palette.cardText;
 		const tabBg = st.tab_bg || palette.tabBg;
 		const tabText = st.tab_text || palette.tabText;
+		const radius = Number(st.border_radius ?? 12);
+		const gutter = Math.min(36, Number(ly.gutter ?? 16));
 
+		previewStage.className = `vyt-live-preview-stage is-${previewDevice}`;
 		previewStage.replaceChildren();
 		previewStage.style.background = bg;
 		previewStage.style.color = palette.text;
-		previewStage.style.borderRadius = `${st.border_radius || 12}px`;
+		previewStage.style.borderRadius = `${radius}px`;
 
+		// 1. CABECERA EN VIVO
 		if (hd.layout !== 'hidden') {
 			const headerBox = el('div', 'vyt-pv-header');
 			headerBox.style.background = headerBg;
 			headerBox.style.color = headerText;
-			headerBox.appendChild(el('strong', '', hd.channel_name || state.name || 'Mi Canal de YouTube'));
+			headerBox.style.borderRadius = hd.layout === 'minimal' ? '0' : `${radius}px`;
+			if (hd.layout === 'minimal') {
+				headerBox.style.border = '0';
+				headerBox.style.borderBottom = '1px solid rgba(128,128,128,0.25)';
+			}
+
+			const bannerUrl = hd.banner_url || chMeta.banner || '';
+			if (hd.layout === 'classic' && bannerUrl) {
+				const bImg = el('img', 'vyt-pv-banner');
+				bImg.src = bannerUrl;
+				headerBox.appendChild(bImg);
+			} else if (hd.layout === 'classic') {
+				const bDiv = el('div', 'vyt-pv-banner');
+				headerBox.appendChild(bDiv);
+			}
+
+			const hBody = el('div', 'vyt-pv-header-body');
+			const logoUrl = hd.logo_url || chMeta.avatar || '';
+			if (logoUrl) {
+				const av = el('img', 'vyt-pv-avatar');
+				av.src = logoUrl;
+				hBody.appendChild(av);
+			} else {
+				hBody.appendChild(el('div', 'vyt-pv-avatar', 'YT'));
+			}
+
+			const info = el('div');
+			info.style.flex = '1';
+			const chTitle = el('div', '', hd.channel_name || chMeta.title || state.name || 'Mi Canal de YouTube');
+			applyTypo(chTitle, typo.channel_title, headerText);
+			info.appendChild(chTitle);
+
+			const descText = hd.description || chMeta.description || '';
+			if (hd.layout !== 'minimal' && descText) {
+				const dEl = el('div', '', descText.slice(0, 110));
+				dEl.style.fontSize = '12px';
+				dEl.style.opacity = '0.82';
+				dEl.style.marginTop = '3px';
+				info.appendChild(dEl);
+			}
+			hBody.appendChild(info);
+
 			if (hd.show_subscribe) {
 				const sub = el('span', '', '▶ Suscribirse');
 				sub.style.background = hd.layout === 'accent' ? '#ffffff' : '#ff0000';
 				sub.style.color = hd.layout === 'accent' ? accent : '#ffffff';
-				sub.style.padding = '4px 10px';
+				sub.style.padding = '6px 13px';
 				sub.style.borderRadius = '999px';
-				sub.style.fontSize = '11px';
+				sub.style.fontSize = '12px';
 				sub.style.fontWeight = '700';
-				headerBox.appendChild(sub);
+				hBody.appendChild(sub);
 			}
+
+			headerBox.appendChild(hBody);
 			previewStage.appendChild(headerBox);
 		}
 
-		if (state.sources.length > 1 || !state.settings.hide_single_tab) {
-			const tabsRow = el('div', 'vyt-pv-tabs');
-			state.sources.forEach((g, idx) => {
-				const pill = el('span', 'vyt-pv-tab', g.title || `Grupo ${idx + 1}`);
-				pill.style.background = idx === 0 ? accent : tabBg;
-				pill.style.color = idx === 0 ? '#ffffff' : tabText;
-				tabsRow.appendChild(pill);
-			});
-			previewStage.appendChild(tabsRow);
+		// 2. BARRA DE PESTAÑAS + BÚSQUEDA EN VIVO
+		const showTabs = state.sources.length > 1 || !state.settings.hide_single_tab;
+		if (showTabs || ly.enable_search) {
+			const bar = el('div', 'vyt-pv-toolbar');
+			if (showTabs) {
+				const tabsRow = el('div', 'vyt-pv-tabs');
+				state.sources.forEach((g, idx) => {
+					const pill = el('button', 'vyt-pv-tab', g.title || `Grupo ${idx + 1}`);
+					pill.type = 'button';
+					pill.style.background = idx === activePreviewGroupIdx ? accent : tabBg;
+					pill.style.color = idx === activePreviewGroupIdx ? '#ffffff' : tabText;
+					pill.addEventListener('click', () => {
+						activePreviewGroupIdx = idx;
+						renderPreview();
+					});
+					tabsRow.appendChild(pill);
+				});
+				bar.appendChild(tabsRow);
+			}
+			if (ly.enable_search) {
+				const search = el('input', 'vyt-pv-search');
+				search.type = 'search';
+				search.placeholder = 'Buscar videos...';
+				search.readOnly = true;
+				bar.appendChild(search);
+			}
+			previewStage.appendChild(bar);
 		}
 
-		const cols = ly.card_style === 'horizontal' ? 1 : Math.min(4, Math.max(1, Number(ly.cols_desktop) || 3));
-		const grid = el('div', 'vyt-pv-grid');
-		grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-		grid.style.gap = `${Math.min(24, Number(ly.gutter) || 14)}px`;
+		// 3. GRID O SLIDER EN VIVO
+		const isSlider = ly.direction === 'horizontal';
+		let cols = Number(ly.cols_desktop) || 3;
+		if (previewDevice === 'tablet') cols = Number(ly.cols_tablet) || 2;
+		if (previewDevice === 'mobile') cols = Number(ly.cols_mobile) || 1;
+		if (ly.card_style === 'horizontal' && !isSlider) cols = 1;
 
-		const sampleTitles = [
-			'Cómo optimizar Core Web Vitals en WordPress',
-			'Guía completa de YouTube Data API v3',
-			'Diseño responsive con CSS Custom Properties',
-			'Seguridad OWASP para plugins profesionales',
-		];
+		const videos = getPreviewVideos();
+		const maxVisible = isSlider ? Math.min(8, videos.length) : Math.min(videos.length, cols * (Number(ly.rows) || 2));
 
-		sampleTitles.slice(0, Math.max(cols, 3)).forEach((title, idx) => {
+		const wrap = el('div', 'vyt-pv-slider-wrap');
+		const grid = el('div', 'vyt-pv-grid' + (isSlider ? ' is-slider' : ''));
+		grid.style.gap = `${gutter}px`;
+		if (!isSlider) {
+			grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+		}
+
+		if (isSlider && (ly.slider_arrows ?? true)) {
+			const prev = el('button', 'vyt-pv-arrow prev', '‹');
+			prev.type = 'button';
+			prev.addEventListener('click', () => grid.scrollBy({ left: -240, behavior: 'smooth' }));
+			const next = el('button', 'vyt-pv-arrow next', '›');
+			next.type = 'button';
+			next.addEventListener('click', () => grid.scrollBy({ left: 240, behavior: 'smooth' }));
+			wrap.append(prev, next);
+		}
+
+		videos.slice(0, maxVisible).forEach((video) => {
 			const card = el('div', 'vyt-pv-card');
+			if (ly.card_style === 'cinema') card.classList.add('is-cinema');
+			if (ly.card_style === 'horizontal' && previewDevice !== 'mobile') card.classList.add('is-horizontal');
 			card.style.background = cardBg;
 			card.style.color = cardText;
-			card.style.borderRadius = `${st.border_radius || 10}px`;
-			if (ly.card_style === 'horizontal') {
-				card.style.display = 'grid';
-				card.style.gridTemplateColumns = '160px 1fr';
+			card.style.borderRadius = `${radius}px`;
+			if (isSlider) {
+				card.style.flex = `0 0 calc((100% - ${gutter * (cols - 1)}px) / ${cols})`;
+				card.style.scrollSnapAlign = 'start';
+			}
+			card.addEventListener('click', () => openPopupPreview(video));
+
+			const thumb = el('div', 'vyt-pv-thumb');
+			if (video.thumbnail) {
+				const img = el('img');
+				img.src = video.thumbnail;
+				img.alt = video.title || '';
+				thumb.appendChild(img);
+			}
+			thumb.appendChild(el('span', 'vyt-pv-play', '▶'));
+			if (ly.show_duration && video.duration_label) {
+				thumb.appendChild(el('span', 'vyt-pv-dur', video.duration_label));
 			}
 
-			const thumb = el('div', 'vyt-pv-thumb', '▶');
-			if (ly.show_duration) thumb.appendChild(el('span', 'vyt-pv-dur', `0${idx + 3}:45`));
+			const body = el('div', 'vyt-pv-card-body');
+			const titleEl = el('div', '', video.title || '');
+			applyTypo(titleEl, typo.video_title, ly.card_style === 'cinema' ? '#ffffff' : cardText);
+			body.appendChild(titleEl);
 
-			const body = el('div', 'vyt-pv-card-body', title);
+			if (ly.show_views || ly.show_date) {
+				const meta = el('div', 'vyt-pv-meta');
+				if (ly.show_views) meta.appendChild(el('span', '', `${Number(video.views || 0).toLocaleString()} vistas`));
+				if (ly.show_date && video.published_at) meta.appendChild(el('span', '', String(video.published_at).slice(0, 10)));
+				body.appendChild(meta);
+			}
+
+			if (ly.show_excerpt && video.description) {
+				body.appendChild(el('p', 'vyt-pv-excerpt', video.description.slice(0, 80) + '…'));
+			}
+
 			card.append(thumb, body);
 			grid.appendChild(card);
 		});
 
-		previewStage.appendChild(grid);
+		wrap.appendChild(grid);
+		previewStage.appendChild(wrap);
+
+		// Indicadores de Slider (Dots + Autoplay badge) o Navegación Grid.
+		if (isSlider && (ly.slider_dots ?? true)) {
+			const dots = el('div', 'vyt-pv-dots');
+			for (let d = 0; d < Math.min(5, maxVisible); d += 1) {
+				const dot = el('span', 'vyt-pv-dot' + (d === 0 ? ' is-active' : ''));
+				if (d === 0) dot.style.background = accent;
+				dots.appendChild(dot);
+			}
+			previewStage.appendChild(dots);
+		} else if (!isSlider && ly.navigation !== 'none') {
+			const nav = el('div', 'vyt-pv-nav');
+			if (ly.navigation === 'load_more') {
+				const btn = el('span', 'vyt-pv-nav-btn', 'Cargar más videos');
+				btn.style.background = accent;
+				btn.style.color = '#ffffff';
+				btn.style.borderColor = accent;
+				nav.appendChild(btn);
+			} else if (ly.navigation === 'pagination') {
+				['1', '2', '3'].forEach((n, idx) => {
+					const btn = el('span', 'vyt-pv-nav-btn', n);
+					if (idx === 0) {
+						btn.style.background = accent;
+						btn.style.color = '#ffffff';
+						btn.style.borderColor = accent;
+					}
+					nav.appendChild(btn);
+				});
+			}
+			previewStage.appendChild(nav);
+		}
 	};
 
 	// Guardar galería.
@@ -464,6 +834,7 @@
 	});
 
 	renderGroups();
+	syncDirectionUI();
 	syncSkinChips();
 	renderPreview();
 })();

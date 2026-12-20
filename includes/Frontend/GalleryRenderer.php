@@ -81,11 +81,12 @@ final class GalleryRenderer {
 		$groups       = isset( $feed['groups'] ) && is_array( $feed['groups'] ) ? $feed['groups'] : array();
 		$channel_meta = isset( $feed['channel_meta'] ) && is_array( $feed['channel_meta'] ) ? $feed['channel_meta'] : array();
 
-		$styling = $settings['styling'];
-		$layout  = $settings['layout'];
-		$header  = $settings['header'];
-		$player  = $settings['player'];
-		$seo     = $settings['seo'];
+		$styling    = $settings['styling'];
+		$typography = isset( $settings['typography'] ) && is_array( $settings['typography'] ) ? $settings['typography'] : array();
+		$layout     = $settings['layout'];
+		$header     = $settings['header'];
+		$player     = $settings['player'];
+		$seo        = $settings['seo'];
 
 		$global_settings  = get_option( 'videosyt_global_settings', array() );
 		$privacy_enhanced = ! empty( $player['privacy_enhanced'] )
@@ -94,7 +95,7 @@ final class GalleryRenderer {
 			&& ( ! is_array( $global_settings ) || ! isset( $global_settings['enable_schema_global'] ) || ! empty( $global_settings['enable_schema_global'] ) );
 
 		$instance_id = 'vyt-gallery-' . (int) $gallery['id'] . '-' . wp_rand( 100, 9999 );
-		$inline_vars = $this->build_css_variables( $styling, $layout );
+		$inline_vars = $this->build_css_variables( $styling, $layout, $typography );
 
 		$classes = array(
 			'vyt-gallery',
@@ -178,7 +179,7 @@ final class GalleryRenderer {
 			<?php endif; ?>
 
 			<div class="vyt-viewport-wrap">
-				<?php if ( 'horizontal' === (string) $layout['direction'] ) : ?>
+				<?php if ( 'horizontal' === (string) $layout['direction'] && ! empty( $layout['slider_arrows'] ) ) : ?>
 					<button type="button" class="vyt-carousel-arrow vyt-carousel-prev" aria-label="<?php esc_attr_e( 'Anterior', 'videosyt' ); ?>">&#8249;</button>
 				<?php endif; ?>
 
@@ -197,10 +198,14 @@ final class GalleryRenderer {
 					?>
 				</div>
 
-				<?php if ( 'horizontal' === (string) $layout['direction'] ) : ?>
+				<?php if ( 'horizontal' === (string) $layout['direction'] && ! empty( $layout['slider_arrows'] ) ) : ?>
 					<button type="button" class="vyt-carousel-arrow vyt-carousel-next" aria-label="<?php esc_attr_e( 'Siguiente', 'videosyt' ); ?>">&#8250;</button>
 				<?php endif; ?>
 			</div>
+
+			<?php if ( 'horizontal' === (string) $layout['direction'] && ! empty( $layout['slider_dots'] ) ) : ?>
+				<div class="vyt-slider-dots" data-vyt-dots></div>
+			<?php endif; ?>
 
 			<div class="vyt-nav-bar" data-vyt-nav></div>
 
@@ -329,13 +334,14 @@ final class GalleryRenderer {
 	}
 
 	/**
-	 * Construye las variables CSS personalizadas (Custom Properties) para la galería.
+	 * Construye las variables CSS personalizadas (Custom Properties) para la galería y tipografía.
 	 *
-	 * @param array<string, mixed> $styling Ajustes de color y bordes.
-	 * @param array<string, mixed> $layout  Ajustes de columnas y espaciado.
+	 * @param array<string, mixed> $styling    Ajustes de color y bordes.
+	 * @param array<string, mixed> $layout     Ajustes de columnas y espaciado.
+	 * @param array<string, mixed> $typography Ajustes de fuentes, tamaños, grosores y colores.
 	 * @return string
 	 */
-	private function build_css_variables( array $styling, array $layout ): string {
+	private function build_css_variables( array $styling, array $layout, array $typography = array() ): string {
 		$vars = array(
 			'--vyt-cols-desktop' => (string) (int) $layout['cols_desktop'],
 			'--vyt-cols-tablet'  => (string) (int) $layout['cols_tablet'],
@@ -360,6 +366,28 @@ final class GalleryRenderer {
 		foreach ( $color_map as $key => $css_var ) {
 			if ( ! empty( $styling[ $key ] ) ) {
 				$vars[ $css_var ] = (string) $styling[ $key ];
+			}
+		}
+
+		$typo_map = array(
+			'channel_title' => 'ch-title',
+			'video_title'   => 'vid-title',
+			'popup_title'   => 'popup-title',
+		);
+
+		foreach ( $typo_map as $key => $prefix ) {
+			$t = isset( $typography[ $key ] ) && is_array( $typography[ $key ] ) ? $typography[ $key ] : array();
+			if ( ! empty( $t['font'] ) && 'inherit' !== $t['font'] ) {
+				$vars[ "--vyt-{$prefix}-font" ] = (string) $t['font'];
+			}
+			if ( ! empty( $t['color'] ) ) {
+				$vars[ "--vyt-{$prefix}-color" ] = (string) $t['color'];
+			}
+			if ( ! empty( $t['size'] ) ) {
+				$vars[ "--vyt-{$prefix}-size" ] = (int) $t['size'] . 'px';
+			}
+			if ( ! empty( $t['weight'] ) ) {
+				$vars[ "--vyt-{$prefix}-weight" ] = (string) $t['weight'];
 			}
 		}
 

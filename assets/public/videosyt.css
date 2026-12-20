@@ -176,9 +176,10 @@
 
 .vyt-header-title {
 	margin: 0 0 2px;
-	font-size: 1.25rem;
-	font-weight: 700;
-	color: inherit;
+	font-family: var(--vyt-ch-title-font, inherit);
+	font-size: var(--vyt-ch-title-size, 1.25rem);
+	font-weight: var(--vyt-ch-title-weight, 700);
+	color: var(--vyt-ch-title-color, inherit);
 }
 
 .vyt-header-subs {
@@ -362,6 +363,31 @@
 	right: -14px;
 }
 
+.vyt-slider-dots {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.vyt-slider-dot {
+	appearance: none;
+	border: 0;
+	padding: 0;
+	width: 9px;
+	height: 9px;
+	border-radius: 999px;
+	background: var(--vyt-border);
+	cursor: pointer;
+	transition: width 0.2s ease, background 0.2s ease;
+}
+
+.vyt-slider-dot.is-active {
+	width: 24px;
+	background: var(--vyt-accent);
+}
+
 /* === TARJETAS DE VIDEO (3 LAYOUTS: CLASSIC, CINEMA, HORIZONTAL) === */
 .vyt-card {
 	background: var(--vyt-card-bg);
@@ -434,9 +460,10 @@
 
 .vyt-card-title {
 	margin: 0;
-	font-size: 0.96rem;
-	font-weight: 600;
-	color: inherit;
+	font-family: var(--vyt-vid-title-font, inherit);
+	font-size: var(--vyt-vid-title-size, 0.96rem);
+	font-weight: var(--vyt-vid-title-weight, 600);
+	color: var(--vyt-vid-title-color, inherit);
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
@@ -633,8 +660,10 @@
 
 .vyt-modal-title {
 	margin: 0;
-	font-size: 1.28rem;
-	font-weight: 700;
+	font-family: var(--vyt-popup-title-font, inherit);
+	font-size: var(--vyt-popup-title-size, 1.28rem);
+	font-weight: var(--vyt-popup-title-weight, 700);
+	color: var(--vyt-popup-title-color, inherit);
 }
 
 .vyt-modal-stats {
