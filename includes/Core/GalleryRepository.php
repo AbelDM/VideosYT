@@ -207,9 +207,10 @@ final class GalleryRepository {
 	 */
 	public static function default_settings(): array {
 		return array(
-			'shorts_filter'      => 'all',
-			'max_results'        => 24,
-			'hide_single_tab'    => true,
+			'shorts_filter'           => 'all',
+			'max_results'             => 24,
+			'show_all_channel_videos' => false,
+			'hide_single_tab'         => true,
 			'header'             => array(
 				'layout'           => 'classic',
 				'logo_url'         => '',

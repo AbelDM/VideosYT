@@ -147,9 +147,10 @@ final class Sanitizer {
 		}
 
 		return array(
-			'shorts_filter'   => $this->whitelist( (string) ( $raw['shorts_filter'] ?? 'all' ), self::SHORTS_FILTERS, 'all' ),
-			'max_results'     => max( 1, min( 100, absint( $raw['max_results'] ?? 24 ) ) ),
-			'hide_single_tab' => ! empty( $raw['hide_single_tab'] ),
+			'shorts_filter'           => $this->whitelist( (string) ( $raw['shorts_filter'] ?? 'all' ), self::SHORTS_FILTERS, 'all' ),
+			'max_results'             => max( 1, min( 500, absint( $raw['max_results'] ?? 24 ) ) ),
+			'show_all_channel_videos' => ! empty( $raw['show_all_channel_videos'] ),
+			'hide_single_tab'         => ! empty( $raw['hide_single_tab'] ),
 			'header'          => array(
 				'layout'           => $this->whitelist( (string) ( $header_in['layout'] ?? 'classic' ), self::HEADER_LAYOUTS, 'classic' ),
 				'logo_url'         => esc_url_raw( (string) ( $header_in['logo_url'] ?? '' ) ),
@@ -188,13 +189,13 @@ final class Sanitizer {
 			),
 			'styling'         => array(
 				'skin'          => $this->whitelist( (string) ( $styling_in['skin'] ?? 'light' ), self::SKINS, 'light' ),
-				'bg_color'      => $this->sanitize_hex( (string) ( $styling_in['bg_color'] ?? '' ) ),
-				'header_bg'     => $this->sanitize_hex( (string) ( $styling_in['header_bg'] ?? '' ) ),
+				'bg_color'      => $this->sanitize_color_or_transparent( (string) ( $styling_in['bg_color'] ?? '' ) ),
+				'header_bg'     => $this->sanitize_color_or_transparent( (string) ( $styling_in['header_bg'] ?? '' ) ),
 				'header_text'   => $this->sanitize_hex( (string) ( $styling_in['header_text'] ?? '' ) ),
 				'accent_color'  => $this->sanitize_hex( (string) ( $styling_in['accent_color'] ?? '' ) ),
-				'tab_bg'        => $this->sanitize_hex( (string) ( $styling_in['tab_bg'] ?? '' ) ),
+				'tab_bg'        => $this->sanitize_color_or_transparent( (string) ( $styling_in['tab_bg'] ?? '' ) ),
 				'tab_text'      => $this->sanitize_hex( (string) ( $styling_in['tab_text'] ?? '' ) ),
-				'card_bg'       => $this->sanitize_hex( (string) ( $styling_in['card_bg'] ?? '' ) ),
+				'card_bg'       => $this->sanitize_color_or_transparent( (string) ( $styling_in['card_bg'] ?? '' ) ),
 				'card_text'     => $this->sanitize_hex( (string) ( $styling_in['card_text'] ?? '' ) ),
 				'popup_bg'      => $this->sanitize_hex( (string) ( $styling_in['popup_bg'] ?? '' ) ),
 				'popup_text'    => $this->sanitize_hex( (string) ( $styling_in['popup_text'] ?? '' ) ),
@@ -241,6 +242,20 @@ final class Sanitizer {
 		}
 		$valid = sanitize_hex_color( $color );
 		return is_string( $valid ) ? $valid : '';
+	}
+
+	/**
+	 * Valida un color hexadecimal o el valor literal 'transparent'.
+	 *
+	 * @param string $color Color de entrada.
+	 * @return string
+	 */
+	public function sanitize_color_or_transparent( string $color ): string {
+		$color = trim( strtolower( $color ) );
+		if ( 'transparent' === $color ) {
+			return 'transparent';
+		}
+		return $this->sanitize_hex( $color );
 	}
 
 	/**

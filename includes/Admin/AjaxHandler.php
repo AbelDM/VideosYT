@@ -73,6 +73,7 @@ final class AjaxHandler {
 		add_action( 'wp_ajax_videosyt_save_settings', array( $this, 'save_settings' ) );
 		add_action( 'wp_ajax_videosyt_test_api_key', array( $this, 'test_api_key' ) );
 		add_action( 'wp_ajax_videosyt_purge_cache', array( $this, 'purge_cache' ) );
+		add_action( 'wp_ajax_videosyt_preview_sources', array( $this, 'preview_sources' ) );
 
 		// Endpoint público protegido para cargar comentarios bajo demanda en el Lightbox.
 		add_action( 'wp_ajax_videosyt_get_comments', array( $this, 'get_comments' ) );
@@ -278,6 +279,42 @@ final class AjaxHandler {
 				'message' => esc_html__( 'Caché vaciada correctamente.', 'videosyt' ),
 			)
 		);
+	}
+
+	/**
+	 * Resuelve fuentes en vivo para la Vista Previa del constructor al pegar URLs de YouTube.
+	 *
+	 * @return void
+	 */
+	public function preview_sources(): void {
+		$this->authorize_admin();
+
+		$raw_json = isset( $_POST['payload'] ) ? wp_unslash( (string) $_POST['payload'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$decoded  = json_decode( $raw_json, true );
+		if ( ! is_array( $decoded ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Payload inválido.', 'videosyt' ) ), 400 );
+		}
+
+		$sources       = $this->sanitizer->sanitize_sources( is_array( $decoded['sources'] ?? null ) ? $decoded['sources'] : array() );
+		$shorts_filter = $this->sanitizer->whitelist( (string) ( $decoded['shorts_filter'] ?? 'all' ), Sanitizer::SHORTS_FILTERS, 'all' );
+
+		if ( empty( $sources ) ) {
+			wp_send_json_success(
+				array(
+					'channel_meta'   => array(),
+					'groups'         => array(),
+					'detected_kinds' => array(),
+					'total_videos'   => 0,
+				)
+			);
+		}
+
+		$result = $this->youtube->preview_sources( $sources, $shorts_filter, 12 );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+		}
+
+		wp_send_json_success( $result );
 	}
 
 	/**

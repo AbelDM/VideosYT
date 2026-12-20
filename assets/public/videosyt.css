@@ -108,8 +108,10 @@
 
 /* === CABECERA === */
 .vyt-header {
-	background: var(--vyt-header-bg);
-	color: var(--vyt-header-text);
+	--vyt-header-bg-default: #f9fafb;
+	--vyt-header-text-default: var(--vyt-text);
+	background: var(--vyt-header-bg, var(--vyt-header-bg-default));
+	color: var(--vyt-header-text, var(--vyt-header-text-default));
 	border-radius: var(--vyt-radius);
 	overflow: hidden;
 	margin-bottom: 20px;
@@ -117,16 +119,16 @@
 }
 
 .vyt-header--accent {
-	background: var(--vyt-accent);
-	color: #ffffff;
+	--vyt-header-bg-default: var(--vyt-accent);
+	--vyt-header-text-default: #ffffff;
 	border-color: transparent;
 }
 
 .vyt-header--minimal {
+	--vyt-header-bg-default: transparent;
 	border: 0;
 	border-bottom: 1px solid var(--vyt-border);
 	border-radius: 0;
-	background: transparent;
 }
 
 .vyt-header-banner {
@@ -179,7 +181,7 @@
 	font-family: var(--vyt-ch-title-font, inherit);
 	font-size: var(--vyt-ch-title-size, 1.25rem);
 	font-weight: var(--vyt-ch-title-weight, 700);
-	color: var(--vyt-ch-title-color, inherit);
+	color: var(--vyt-ch-title-color, var(--vyt-header-text, var(--vyt-header-text-default)));
 }
 
 .vyt-header-subs {
@@ -602,16 +604,21 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 20px;
+	padding: 48px 20px 20px;
 	overflow-y: auto;
+}
+
+.vyt-modal-shell {
+	position: relative;
+	width: 100%;
+	max-width: 960px;
 }
 
 .vyt-modal {
 	background: var(--vyt-popup-bg, #ffffff);
 	color: var(--vyt-popup-text, #111827);
 	width: 100%;
-	max-width: 960px;
-	max-height: 92vh;
+	max-height: calc(92vh - 36px);
 	border-radius: 14px;
 	overflow: hidden;
 	display: flex;
@@ -622,18 +629,28 @@
 
 .vyt-modal-close {
 	position: absolute;
-	top: 10px;
-	right: 12px;
-	z-index: 5;
-	width: 36px;
-	height: 36px;
+	top: -38px;
+	right: 0;
+	z-index: 6;
+	width: 30px;
+	height: 30px;
 	border-radius: 50%;
-	border: 0;
-	background: rgba(0, 0, 0, 0.72);
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	background: rgba(15, 23, 42, 0.88);
 	color: #ffffff;
-	font-size: 1.4rem;
+	font-size: 1.05rem;
 	cursor: pointer;
 	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.vyt-modal-close:hover {
+	background: #e11d48;
+	border-color: #e11d48;
+	transform: scale(1.06);
 }
 
 .vyt-modal-player {

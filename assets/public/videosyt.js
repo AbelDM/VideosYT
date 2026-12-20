@@ -58,6 +58,25 @@
 		return svg;
 	};
 
+	const openInstantSubscribe = (e, url) => {
+		if (!url) return;
+		const cleanUrl = url.includes('sub_confirmation=1')
+			? url
+			: `${url}${url.includes('?') ? '&' : '?'}sub_confirmation=1`;
+		const w = 640;
+		const h = 640;
+		const left = Math.max(0, Math.round((window.screen.width - w) / 2));
+		const top = Math.max(0, Math.round((window.screen.height - h) / 2));
+		const popup = window.open(
+			cleanUrl,
+			'vyt_youtube_subscribe',
+			`width=${w},height=${h},left=${left},top=${top},noopener,noreferrer`
+		);
+		if (popup) {
+			e.preventDefault();
+		}
+	};
+
 	class VideosYTGallery {
 		constructor(root) {
 			this.root = root;
@@ -130,6 +149,11 @@
 					}, 160);
 				});
 			}
+
+			// Botón de suscripción instantánea en la cabecera.
+			this.root.querySelectorAll('.vyt-subscribe-btn').forEach((subLink) => {
+				subLink.addEventListener('click', (e) => openInstantSubscribe(e, subLink.href));
+			});
 
 			// Delegación de clics y teclado en tarjetas (Facade Player).
 			this.grid.addEventListener('click', (e) => {
@@ -470,11 +494,13 @@
 				const actions = el('div', 'vyt-modal-actions');
 				if (els.subscribe && (video.channel_id || channelMeta.url)) {
 					const subA = el('a', 'vyt-subscribe-btn', t('subscribe', 'Suscribirse'));
-					subA.href = video.channel_id
-						? `https://www.youtube.com/channel/${encodeURIComponent(video.channel_id)}?sub_confirmation=1`
-						: `${channelMeta.url}?sub_confirmation=1`;
+					const baseChUrl = video.channel_id
+						? `https://www.youtube.com/channel/${encodeURIComponent(video.channel_id)}`
+						: channelMeta.url;
+					subA.href = `${baseChUrl}${baseChUrl.includes('?') ? '&' : '?'}sub_confirmation=1`;
 					subA.target = '_blank';
 					subA.rel = 'noopener noreferrer';
+					subA.addEventListener('click', (e) => openInstantSubscribe(e, subA.href));
 					actions.appendChild(subA);
 				}
 				if (els.youtube_link) {
@@ -537,8 +563,10 @@
 				this.loadComments(video.id, listBox);
 			}
 
-			modal.append(closeBtn, playerBox, content);
-			backdrop.appendChild(modal);
+			const shell = el('div', 'vyt-modal-shell');
+			modal.append(playerBox, content);
+			shell.append(closeBtn, modal);
+			backdrop.appendChild(shell);
 			document.body.appendChild(backdrop);
 		}
 

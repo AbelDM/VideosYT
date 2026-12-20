@@ -499,6 +499,34 @@
 	padding: 0;
 }
 
+.vyt-color-controls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.vyt-transparent-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	font-size: 11px;
+	color: #475569;
+	cursor: pointer;
+	user-select: none;
+}
+
+.vyt-source-status {
+	font-size: 12px;
+	margin: 6px 0 10px;
+	min-height: 18px;
+	color: #0f766e;
+	font-weight: 600;
+}
+
+.vyt-source-status.is-error {
+	color: #b91c1c;
+}
+
 /* Tipografía granular */
 .vyt-typo-card {
 	background: #f8fafc;
@@ -897,13 +925,18 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 24px;
+	padding: 48px 24px 24px;
+}
+
+.vyt-pv-modal-shell {
+	position: relative;
+	width: 100%;
+	max-width: 720px;
 }
 
 .vyt-pv-modal {
 	width: 100%;
-	max-width: 720px;
-	max-height: 88vh;
+	max-height: calc(88vh - 36px);
 	overflow-y: auto;
 	border-radius: 16px;
 	box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
@@ -912,17 +945,25 @@
 
 .vyt-pv-modal-close {
 	position: absolute;
-	top: 10px;
-	right: 12px;
-	width: 34px;
-	height: 34px;
+	top: -38px;
+	right: 0;
+	width: 30px;
+	height: 30px;
 	border-radius: 50%;
-	border: 0;
-	background: rgba(0, 0, 0, 0.72);
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	background: rgba(15, 23, 42, 0.88);
 	color: #ffffff;
-	font-size: 20px;
+	font-size: 16px;
 	cursor: pointer;
-	z-index: 4;
+	z-index: 6;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.vyt-pv-modal-close:hover {
+	background: #e11d48;
+	border-color: #e11d48;
 }
 
 .vyt-pv-modal-video {

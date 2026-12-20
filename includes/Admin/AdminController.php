@@ -401,6 +401,7 @@ final class AdminController {
 							<?php esc_html_e( 'Añade canales (@handle o URL), playlists, videos individuales o palabras clave. Agrupa fuentes en pestañas filtrables.', 'videosyt' ); ?>
 						</p>
 						<div id="vyt-groups-container"></div>
+						<div id="vyt-source-preview-status" class="vyt-source-status" aria-live="polite"></div>
 						<button type="button" id="vyt-add-group-btn" class="button">
 							+ <?php esc_html_e( 'Añadir Grupo / Pestaña', 'videosyt' ); ?>
 						</button>
@@ -417,13 +418,19 @@ final class AdminController {
 							</div>
 							<div class="vyt-field">
 								<label for="vyt-max-results"><?php esc_html_e( 'Máximo de videos por grupo', 'videosyt' ); ?></label>
-								<input type="number" id="vyt-max-results" min="1" max="100" value="24" />
+								<input type="number" id="vyt-max-results" min="1" max="500" value="24" />
 							</div>
 						</div>
-						<label class="vyt-checkbox">
-							<input type="checkbox" id="vyt-hide-single-tab" />
-							<?php esc_html_e( 'Ocultar barra de pestañas si solo hay 1 grupo', 'videosyt' ); ?>
-						</label>
+						<div class="vyt-checks-grid">
+							<label class="vyt-checkbox">
+								<input type="checkbox" id="vyt-show-all-channel-videos" />
+								<?php esc_html_e( 'Mostrar todos los videos del canal', 'videosyt' ); ?>
+							</label>
+							<label class="vyt-checkbox">
+								<input type="checkbox" id="vyt-hide-single-tab" />
+								<?php esc_html_e( 'Ocultar barra de pestañas si solo hay 1 grupo', 'videosyt' ); ?>
+							</label>
+						</div>
 					</section>
 
 					<!-- TAB 2: CABECERA -->
@@ -623,9 +630,27 @@ final class AdminController {
 
 						<h4><?php esc_html_e( 'Personalización granular de colores (opcional)', 'videosyt' ); ?></h4>
 						<div class="vyt-color-grid">
-							<div class="vyt-color-field"><label for="vyt-c-bg"><?php esc_html_e( 'Fondo', 'videosyt' ); ?></label><input type="color" id="vyt-c-bg" data-color-key="bg_color" /></div>
+							<div class="vyt-color-field">
+								<label for="vyt-c-bg"><?php esc_html_e( 'Fondo', 'videosyt' ); ?></label>
+								<div class="vyt-color-controls">
+									<label class="vyt-transparent-toggle" title="<?php esc_attr_e( 'Fondo transparente', 'videosyt' ); ?>">
+										<input type="checkbox" id="vyt-c-bg-transparent" data-transparent-for="bg_color" />
+										<span><?php esc_html_e( 'Transp.', 'videosyt' ); ?></span>
+									</label>
+									<input type="color" id="vyt-c-bg" data-color-key="bg_color" />
+								</div>
+							</div>
 							<div class="vyt-color-field"><label for="vyt-c-accent"><?php esc_html_e( 'Color Acento', 'videosyt' ); ?></label><input type="color" id="vyt-c-accent" data-color-key="accent_color" /></div>
-							<div class="vyt-color-field"><label for="vyt-c-header-bg"><?php esc_html_e( 'Fondo Cabecera', 'videosyt' ); ?></label><input type="color" id="vyt-c-header-bg" data-color-key="header_bg" /></div>
+							<div class="vyt-color-field">
+								<label for="vyt-c-header-bg"><?php esc_html_e( 'Fondo Cabecera', 'videosyt' ); ?></label>
+								<div class="vyt-color-controls">
+									<label class="vyt-transparent-toggle" title="<?php esc_attr_e( 'Cabecera transparente', 'videosyt' ); ?>">
+										<input type="checkbox" id="vyt-c-header-bg-transparent" data-transparent-for="header_bg" />
+										<span><?php esc_html_e( 'Transp.', 'videosyt' ); ?></span>
+									</label>
+									<input type="color" id="vyt-c-header-bg" data-color-key="header_bg" />
+								</div>
+							</div>
 							<div class="vyt-color-field"><label for="vyt-c-header-text"><?php esc_html_e( 'Texto Cabecera', 'videosyt' ); ?></label><input type="color" id="vyt-c-header-text" data-color-key="header_text" /></div>
 							<div class="vyt-color-field"><label for="vyt-c-tab-bg"><?php esc_html_e( 'Fondo Pestañas', 'videosyt' ); ?></label><input type="color" id="vyt-c-tab-bg" data-color-key="tab_bg" /></div>
 							<div class="vyt-color-field"><label for="vyt-c-tab-text"><?php esc_html_e( 'Texto Pestañas', 'videosyt' ); ?></label><input type="color" id="vyt-c-tab-text" data-color-key="tab_text" /></div>

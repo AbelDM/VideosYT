@@ -110,7 +110,8 @@ final class YouTubeClient {
 
 		$sources       = isset( $gallery['sources'] ) && is_array( $gallery['sources'] ) ? $gallery['sources'] : array();
 		$settings      = isset( $gallery['settings'] ) && is_array( $gallery['settings'] ) ? $gallery['settings'] : array();
-		$max_results   = max( 1, min( 100, (int) ( $settings['max_results'] ?? 24 ) ) );
+		$show_all      = ! empty( $settings['show_all_channel_videos'] );
+		$max_results   = $show_all ? 500 : max( 1, min( 500, (int) ( $settings['max_results'] ?? 24 ) ) );
 		$shorts_filter = (string) ( $settings['shorts_filter'] ?? 'all' );
 
 		$groups_out      = array();
@@ -149,12 +150,15 @@ final class YouTubeClient {
 
 			$videos = array();
 			if ( ! empty( $video_ids ) ) {
-				$hydrated = $this->hydrate_videos( array_slice( $video_ids, 0, $max_results * 2 ), $api_key );
+				$hydrate_limit = $show_all ? 500 : min( 500, $max_results * 2 );
+				$hydrated      = $this->hydrate_videos( array_slice( $video_ids, 0, $hydrate_limit ), $api_key );
 				if ( is_wp_error( $hydrated ) ) {
 					$last_error = $hydrated;
 				} else {
 					$videos = $this->apply_shorts_filter( $hydrated, $shorts_filter );
-					$videos = array_slice( $videos, 0, $max_results );
+					if ( ! $show_all ) {
+						$videos = array_slice( $videos, 0, $max_results );
+					}
 				}
 			}
 
@@ -188,6 +192,98 @@ final class YouTubeClient {
 		$ttl          = Cron::INTERVAL_SECONDS[ $interval_key ] ?? $default_ttl;
 
 		$this->cache->set( $cache_key, $payload, $ttl, $gallery_id );
+
+		return $payload;
+	}
+
+	/**
+	 * Resuelve fuentes en tiempo real para la Vista Previa en Vivo del constructor (cacheado 10 min).
+	 *
+	 * @param array<int, array<string, mixed>> $sources       Grupos de fuentes sanitizados.
+	 * @param string                           $shorts_filter Filtro de Shorts.
+	 * @param int                              $limit         Máximo de videos por grupo en preview.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	public function preview_sources( array $sources, string $shorts_filter = 'all', int $limit = 12 ): array|WP_Error {
+		$api_key = $this->crypto->get_api_key();
+		if ( '' === $api_key ) {
+			return new WP_Error(
+				'videosyt_missing_api_key',
+				esc_html__( 'Configura tu YouTube Data API Key en Ajustes para cargar videos reales en la vista previa.', 'videosyt' )
+			);
+		}
+
+		$hash      = hash( 'sha256', wp_json_encode( array( $sources, $shorts_filter, $limit ) ) ?: '' );
+		$cache_key = 'preview_' . substr( $hash, 0, 24 );
+		$cached    = $this->cache->get( $cache_key, false );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+
+		$groups_out      = array();
+		$detected_header = array();
+		$detected_kinds  = array();
+		$last_error      = null;
+
+		foreach ( $sources as $group ) {
+			$group_id    = (string) ( $group['id'] ?? 'grp_1' );
+			$group_title = (string) ( $group['title'] ?? '' );
+			$items       = isset( $group['items'] ) && is_array( $group['items'] ) ? $group['items'] : array();
+			$video_ids   = array();
+
+			foreach ( $items as $item ) {
+				$parsed = SourceParser::parse(
+					(string) ( $item['value'] ?? '' ),
+					(string) ( $item['type'] ?? 'auto' )
+				);
+				if ( 'invalid' === $parsed['kind'] ) {
+					continue;
+				}
+				$detected_kinds[] = $parsed['kind'];
+
+				$fetched = $this->fetch_ids_for_source( $parsed, $limit, $api_key );
+				if ( is_wp_error( $fetched ) ) {
+					$last_error = $fetched;
+					continue;
+				}
+				if ( empty( $detected_header ) && ! empty( $fetched['channel_meta'] ) ) {
+					$detected_header = $fetched['channel_meta'];
+				}
+				foreach ( $fetched['video_ids'] as $vid ) {
+					if ( ! in_array( $vid, $video_ids, true ) ) {
+						$video_ids[] = $vid;
+					}
+				}
+			}
+
+			$videos = array();
+			if ( ! empty( $video_ids ) ) {
+				$hydrated = $this->hydrate_videos( array_slice( $video_ids, 0, $limit * 2 ), $api_key );
+				if ( ! is_wp_error( $hydrated ) ) {
+					$videos = array_slice( $this->apply_shorts_filter( $hydrated, $shorts_filter ), 0, $limit );
+				}
+			}
+
+			$groups_out[] = array(
+				'id'     => $group_id,
+				'title'  => $group_title,
+				'videos' => $videos,
+			);
+		}
+
+		$total = array_sum( array_map( static fn( array $g ): int => count( $g['videos'] ), $groups_out ) );
+		if ( 0 === $total && $last_error instanceof WP_Error ) {
+			return $last_error;
+		}
+
+		$payload = array(
+			'channel_meta'   => $detected_header,
+			'groups'         => $groups_out,
+			'detected_kinds' => array_values( array_unique( $detected_kinds ) ),
+			'total_videos'   => $total,
+		);
+
+		$this->cache->set( $cache_key, $payload, 600, 0 );
 
 		return $payload;
 	}
@@ -433,7 +529,7 @@ final class YouTubeClient {
 	private function fetch_playlist_video_ids( string $playlist_id, int $max_results, string $api_key ): array|WP_Error {
 		$ids        = array();
 		$page_token = '';
-		$remaining  = min( 100, $max_results * 2 );
+		$remaining  = min( 500, $max_results >= 500 ? 500 : $max_results * 2 );
 
 		while ( $remaining > 0 ) {
 			$params = array(

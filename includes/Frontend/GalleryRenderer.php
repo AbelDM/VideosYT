@@ -138,7 +138,8 @@ final class GalleryRenderer {
 		>
 			<?php
 			if ( 'hidden' !== (string) $header['layout'] ) {
-				$this->render_header( $header, $channel_meta );
+				$fallback_channel_id = (string) ( $all_videos[0]['channel_id'] ?? '' );
+				$this->render_header( $header, $channel_meta, $fallback_channel_id );
 			}
 			?>
 
@@ -222,17 +223,22 @@ final class GalleryRenderer {
 	/**
 	 * Renderiza la cabecera configurable (Classic, Accent o Minimal).
 	 *
-	 * @param array<string, mixed> $header       Ajustes de cabecera.
-	 * @param array<string, mixed> $channel_meta Metadatos detectados del canal.
+	 * @param array<string, mixed> $header              Ajustes de cabecera.
+	 * @param array<string, mixed> $channel_meta        Metadatos detectados del canal.
+	 * @param string               $fallback_channel_id ID de canal de respaldo desde el primer video.
 	 * @return void
 	 */
-	private function render_header( array $header, array $channel_meta ): void {
+	private function render_header( array $header, array $channel_meta, string $fallback_channel_id = '' ): void {
 		$layout_type = (string) ( $header['layout'] ?? 'classic' );
 		$name        = '' !== (string) $header['channel_name'] ? (string) $header['channel_name'] : (string) ( $channel_meta['title'] ?? '' );
 		$desc        = '' !== (string) $header['description'] ? (string) $header['description'] : (string) ( $channel_meta['description'] ?? '' );
 		$logo        = '' !== (string) $header['logo_url'] ? (string) $header['logo_url'] : (string) ( $channel_meta['avatar'] ?? '' );
 		$banner      = '' !== (string) $header['banner_url'] ? (string) $header['banner_url'] : (string) ( $channel_meta['banner'] ?? '' );
-		$channel_url = '' !== (string) $header['channel_url'] ? (string) $header['channel_url'] : (string) ( $channel_meta['url'] ?? '' );
+		$channel_url = '' !== (string) $header['channel_url']
+			? (string) $header['channel_url']
+			: ( ! empty( $channel_meta['url'] )
+				? (string) $channel_meta['url']
+				: ( '' !== $fallback_channel_id ? 'https://www.youtube.com/channel/' . rawurlencode( $fallback_channel_id ) : '' ) );
 		$sub_url     = '' !== $channel_url ? add_query_arg( 'sub_confirmation', '1', $channel_url ) : '';
 		$subs_count  = ! empty( $channel_meta['subscribers'] ) ? number_format_i18n( (int) $channel_meta['subscribers'] ) . ' ' . esc_html__( 'suscriptores', 'videosyt' ) : '';
 		$subs_text   = '' !== (string) $header['subscribers_text'] ? (string) $header['subscribers_text'] : $subs_count;

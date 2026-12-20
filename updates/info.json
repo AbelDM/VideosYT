@@ -1,20 +1,20 @@
 {
   "name": "VideosYT",
   "slug": "videosyt",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "<a href=\"https://github.com/AbelDM\">Abel Daza</a>",
   "homepage": "https://github.com/AbelDM/VideosYT",
-  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/videosyt/videosyt-1.1.0.zip",
+  "download_url": "https://raw.githubusercontent.com/AbelDM/wp-plugins-updates/main/videosyt/videosyt-1.2.0.zip",
   "requires": "6.2",
   "tested": "6.7",
   "requires_php": "8.1",
-  "last_updated": "2026-12-20 00:08:00",
+  "last_updated": "2026-12-20 00:40:00",
   "icons": {
     "svg": "https://raw.githubusercontent.com/AbelDM/VideosYT/main/assets/images/plugin-icon.svg"
   },
   "sections": {
-    "description": "<p>Plugin premium 100% nativo para WordPress que permite crear galerías y sliders profesionales de YouTube sin dependencias cloud ni cuotas mensuales. Incluye fuentes ilimitadas en grupos/pestañas, filtro automático de Shorts, Facade Player ultra rápido (0 iframes iniciales), Lightbox de 12 elementos, 5 Skins, tipografía personalizable, VideoObject Schema JSON-LD y cifrado AES-256-CBC de API Key.</p>",
-    "installation": "<ol><li>Sube <code>videosyt-1.1.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>VideosYT</strong>.</li><li>Configura tu YouTube Data API Key en <strong>VideosYT &gt; Ajustes y API Key</strong>.</li><li>Crea tu galería o slider e insértalo con <code>[videosyt id=\"1\"]</code> o el bloque Gutenberg <strong>VideosYT</strong>.</li></ol>",
-    "changelog": "<h4>1.1.0</h4><ul><li><strong>Tipografía avanzada:</strong> Configuración independiente de fuente, color, tamaño y grosor para Título del Canal, Título de Videos en la lista y Título del Video en el Popup.</li><li><strong>Modo Slider / Carrusel completo:</strong> Selector visual Grid vs Slider con flechas laterales, puntos indicadores, reproducción automática (Autoplay), velocidad configurable y bucle infinito.</li><li><strong>Constructor moderno y Vista Previa 100% en vivo:</strong> Rediseño completo del constructor, vista previa reactiva instantánea con selector Escritorio/Tablet/Móvil y botón de Vista Previa del Popup.</li><li><strong>Autor y Soporte:</strong> Campo <em>Por</em> limpio (Abel Daza), WhatsApp exclusivo en la sección Autor y eliminado el enlace de GitHub en Ajustes.</li></ul><h4>1.0.1</h4><ul><li>Empaquetado ZIP POSIX, ícono SVG personalizado y sección de Autor.</li></ul>"
+    "description": "<p>Plugin premium 100% nativo para WordPress que permite crear galerías y sliders profesionales de YouTube sin dependencias cloud ni cuotas mensuales. Incluye fuentes ilimitadas en grupos/pestañas, reconocimiento instantáneo de URLs en vista previa en vivo, opción de mostrar todos los videos de un canal, filtro de Shorts, Facade Player, Lightbox de 12 elementos, 5 Skins, fondos transparentes, tipografía personalizable, VideoObject Schema JSON-LD y cifrado AES-256-CBC de API Key.</p>",
+    "installation": "<ol><li>Sube <code>videosyt-1.2.0.zip</code> desde <strong>Plugins &gt; Añadir nuevo &gt; Subir plugin</strong>.</li><li>Activa <strong>VideosYT</strong>.</li><li>Configura tu YouTube Data API Key en <strong>VideosYT &gt; Ajustes y API Key</strong>.</li><li>Crea tu galería o slider e insértalo con <code>[videosyt id=\"1\"]</code> o el bloque Gutenberg <strong>VideosYT</strong>.</li></ol>",
+    "changelog": "<h4>1.2.0</h4><ul><li><strong>Reconocimiento instantáneo en Vista Previa:</strong> Al pegar cualquier URL de canal (@handle), playlist o video en el constructor, se reconoce al instante y muestra los videos reales en la vista previa en vivo.</li><li><strong>Suscripción instantánea:</strong> Todos los botones <em>Suscribirse</em> (cabecera y popup) abren el diálogo oficial de confirmación inmediata (<code>sub_confirmation=1</code>) en ventana emergente centrada.</li><li><strong>Mostrar todos los videos del canal:</strong> Nueva opción dedicada para cargar todos los videos de un canal (paginación automática hasta 500 videos).</li><li><strong>Botón cerrar del Popup mejorado:</strong> Reducido y reubicado fuera del margen superior derecho del video para no tapar nunca los controles de YouTube.</li><li><strong>Fondo transparente:</strong> Opción de fondo transparente en la personalización granular de colores (galería y cabecera).</li><li><strong>Color del texto de cabecera corregido:</strong> El color de texto de la cabecera ahora se aplica correctamente en todos los diseños (Classic, Accent y Minimal).</li></ul><h4>1.1.0</h4><ul><li>Tipografía avanzada, modo Slider completo, constructor moderno y vista previa en vivo.</li></ul>"
   }
 }

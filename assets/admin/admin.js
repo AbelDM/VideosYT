@@ -200,8 +200,50 @@
 		});
 	});
 
-	// Renderizador de Grupos y Fuentes.
+	// Renderizador de Grupos y Fuentes con reconocimiento instantáneo de URLs en vivo.
 	const groupsContainer = document.getElementById('vyt-groups-container');
+	const sourceStatus = document.getElementById('vyt-source-preview-status');
+	let sourcePreviewTimer = null;
+
+	const fetchLiveSourcePreview = () => {
+		clearTimeout(sourcePreviewTimer);
+		sourcePreviewTimer = setTimeout(async () => {
+			const hasAnyValue = state.sources.some((g) => (g.items || []).some((it) => (it.value || '').trim().length >= 3));
+			if (!hasAnyValue) {
+				if (sourceStatus) sourceStatus.textContent = '';
+				return;
+			}
+			if (sourceStatus) {
+				sourceStatus.className = 'vyt-source-status';
+				sourceStatus.textContent = '⏳ Reconociendo fuente y cargando vista previa en vivo...';
+			}
+			try {
+				const res = await postAjax('videosyt_preview_sources', {
+					payload: {
+						sources: state.sources,
+						shorts_filter: state.settings.shorts_filter || 'all',
+					},
+				});
+				if (res.success && res.data) {
+					cfg.previewFeed = res.data;
+					if (sourceStatus) {
+						const chName = res.data.channel_meta?.title ? ` — ${res.data.channel_meta.title}` : '';
+						sourceStatus.className = 'vyt-source-status';
+						sourceStatus.textContent = `✓ Fuente reconocida${chName} (${res.data.total_videos || 0} videos en vista previa)`;
+					}
+					renderPreview();
+				} else if (sourceStatus) {
+					sourceStatus.className = 'vyt-source-status is-error';
+					sourceStatus.textContent = res.data?.message || 'No se pudo cargar la vista previa de esta fuente.';
+				}
+			} catch {
+				if (sourceStatus) {
+					sourceStatus.className = 'vyt-source-status is-error';
+					sourceStatus.textContent = 'Error de red al consultar YouTube.';
+				}
+			}
+		}, 650);
+	};
 
 	const renderGroups = () => {
 		groupsContainer.replaceChildren();
@@ -247,13 +289,25 @@
 					if (item.type === val) opt.selected = true;
 					sel.appendChild(opt);
 				});
-				sel.addEventListener('change', () => { item.type = sel.value; });
+				sel.addEventListener('change', () => {
+					item.type = sel.value;
+					fetchLiveSourcePreview();
+				});
 
 				const inp = el('input');
 				inp.type = 'text';
 				inp.value = item.value || '';
 				inp.placeholder = i18n.sourcePlaceholder || 'URL de canal, playlist, video o búsqueda';
-				inp.addEventListener('input', () => { item.value = inp.value; });
+				inp.addEventListener('input', () => {
+					item.value = inp.value;
+					fetchLiveSourcePreview();
+				});
+				inp.addEventListener('paste', () => {
+					setTimeout(() => {
+						item.value = inp.value;
+						fetchLiveSourcePreview();
+					}, 30);
+				});
 
 				const delSrcBtn = el('button', 'button button-small', '−');
 				delSrcBtn.type = 'button';
@@ -306,8 +360,17 @@
 	};
 
 	bindVal('vyt-gallery-name', () => state.name, (v) => { state.name = v; });
-	bindVal('vyt-shorts-filter', () => state.settings.shorts_filter, (v) => { state.settings.shorts_filter = v; });
+	bindVal('vyt-shorts-filter', () => state.settings.shorts_filter, (v) => { state.settings.shorts_filter = v; fetchLiveSourcePreview(); });
 	bindVal('vyt-max-results', () => state.settings.max_results, (v) => { state.settings.max_results = Number(v); });
+	const syncMaxResultsDisabled = () => {
+		const maxInp = document.getElementById('vyt-max-results');
+		if (maxInp) maxInp.disabled = Boolean(state.settings.show_all_channel_videos);
+	};
+	bindVal('vyt-show-all-channel-videos', () => state.settings.show_all_channel_videos, (v) => {
+		state.settings.show_all_channel_videos = v;
+		syncMaxResultsDisabled();
+	});
+	syncMaxResultsDisabled();
 	bindVal('vyt-hide-single-tab', () => state.settings.hide_single_tab, (v) => { state.settings.hide_single_tab = v; });
 
 	bindVal('vyt-header-layout', () => state.settings.header.layout, (v) => { state.settings.header.layout = v; });
@@ -384,12 +447,29 @@
 		});
 	});
 
-	// Colores granulares.
+	// Colores granulares + opción de fondo transparente.
 	document.querySelectorAll('[data-color-key]').forEach((inp) => {
 		const key = inp.dataset.colorKey;
-		if (state.settings.styling[key]) inp.value = state.settings.styling[key];
+		const val = state.settings.styling[key];
+		if (val && val !== 'transparent') inp.value = val;
 		inp.addEventListener('input', () => {
 			state.settings.styling[key] = inp.value;
+			const trChk = document.querySelector(`[data-transparent-for="${key}"]`);
+			if (trChk) trChk.checked = false;
+			renderPreview();
+		});
+	});
+
+	document.querySelectorAll('[data-transparent-for]').forEach((chk) => {
+		const key = chk.dataset.transparentFor;
+		chk.checked = state.settings.styling[key] === 'transparent';
+		chk.addEventListener('change', () => {
+			if (chk.checked) {
+				state.settings.styling[key] = 'transparent';
+			} else {
+				const colorInp = document.querySelector(`[data-color-key="${key}"]`);
+				state.settings.styling[key] = colorInp ? colorInp.value : '';
+			}
 			renderPreview();
 		});
 	});
@@ -397,6 +477,9 @@
 	document.getElementById('vyt-reset-colors-btn')?.addEventListener('click', () => {
 		document.querySelectorAll('[data-color-key]').forEach((inp) => {
 			state.settings.styling[inp.dataset.colorKey] = '';
+		});
+		document.querySelectorAll('[data-transparent-for]').forEach((chk) => {
+			chk.checked = false;
 		});
 		renderPreview();
 	});
@@ -570,8 +653,10 @@
 			body.appendChild(com);
 		}
 
-		modal.append(closeBtn, videoBox, body);
-		backdrop.appendChild(modal);
+		const shell = el('div', 'vyt-pv-modal-shell');
+		modal.append(videoBox, body);
+		shell.append(closeBtn, modal);
+		backdrop.appendChild(shell);
 		document.body.appendChild(backdrop);
 	};
 
@@ -594,8 +679,8 @@
 
 		const bg = st.bg_color || palette.bg;
 		const accent = st.accent_color || palette.accent;
-		const headerBg = hd.layout === 'accent' ? accent : (hd.layout === 'minimal' ? 'transparent' : (st.header_bg || palette.headerBg));
-		const headerText = hd.layout === 'accent' ? '#ffffff' : (st.header_text || palette.headerText);
+		const headerBg = st.header_bg || (hd.layout === 'accent' ? accent : (hd.layout === 'minimal' ? 'transparent' : palette.headerBg));
+		const headerText = st.header_text || (hd.layout === 'accent' ? '#ffffff' : palette.headerText);
 		const cardBg = st.card_bg || palette.cardBg;
 		const cardText = st.card_text || palette.cardText;
 		const tabBg = st.tab_bg || palette.tabBg;
